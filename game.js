@@ -38,13 +38,18 @@
   const M = JadeModels.create(T);
   const mats = new Map();
   function mat(c) {
-    if (!mats.has(c)) mats.set(c, new T.MeshStandardMaterial({ color: c, roughness: 0.82, metalness: 0.02 }));
+    if (!mats.has(c)) {
+      const m = new T.MeshStandardMaterial({ color: c, roughness: 0.82, metalness: 0.02 });
+      m.userData.shared = true;
+      mats.set(c, m);
+    }
     return mats.get(c);
   }
   function mesh(g, c, x = 0, y = 0, z = 0, parent = scene) {
     const m = new T.Mesh(g, typeof c === "string" || typeof c === "number" ? mat(c) : c);
     m.position.set(x, y, z);
-    m.castShadow = true;
+    if (!g.boundingSphere) g.computeBoundingSphere();
+    m.castShadow = g.boundingSphere.radius > 0.45;
     m.receiveShadow = true;
     parent.add(m);
     return m;
@@ -125,12 +130,13 @@
     }
   }
   for (let i = 0; i < 20; i++) {
-    let x = -22 + i * 0.65,
+    // The footbridge spans the whole pond, bank to bank.
+    let x = -21 + i * 0.8,
       y = 0.3 + Math.sin((i / 19) * Math.PI) * 1.05;
-    box(0.62, 0.16, 2.4, "#a98361", x, y, 3);
+    box(0.82, 0.16, 2.4, "#a98361", x, y, 3);
     for (let side of [-1, 1]) {
       if (i % 3 === 0) cyl(0.08, 0.09, 1.2, "#764f45", x, y + 0.6, 3 + side * 1.15);
-      box(0.67, 0.1, 0.1, "#9c6150", x, y + 1.13, 3 + side * 1.15);
+      box(0.84, 0.1, 0.1, "#9c6150", x, y + 1.13, 3 + side * 1.15);
     }
   }
   // Stylized multi-tier shrine with swept roof corners.
@@ -434,9 +440,9 @@
       skills: ["Orbe astral", "Nova espiritual", "Fonte lunar"],
       icons: ["✧", "✵", "☽"],
       costs: [0, 30, 28],
-      cooldowns: [0.8, 6, 9],
+      cooldowns: [0.65, 6, 9],
       area: 4.5,
-      aoe: 58,
+      aoe: 70,
       heal: 40,
     },
     summoner: {
@@ -594,10 +600,15 @@
       const status = document.createElement("div");
       status.className = "slotProgress";
       const dead = slot?.state.enemies?.filter((e) => e.id < 5 && !e.alive).length || 0;
+      const qs = slot?.state.quests || {},
+        doneCount = Object.values(qs).filter((v) => v === "done").length,
+        pages = slot?.state.journey?.lore?.pages?.length || 0;
       status.textContent = slot
-        ? slot.state.enemies?.some((e) => e.id === 5 && !e.alive)
-          ? "✧ Vale restaurado"
-          : dead + " / 5 espíritos purificados"
+        ? slot.state.journey?.finalWon
+          ? "✧ Esquecimento adormecido · " + doneCount + " missões · " + pages + " crônicas"
+          : slot.state.enemies?.some((e) => e.id === 5 && !e.alive)
+            ? doneCount + " missões concluídas · " + pages + " crônicas"
+            : dead + " / 5 espíritos purificados"
         : "Vaga disponível";
       button.append(number, icon, title, detail, status);
       button.onclick = () => {
@@ -741,8 +752,8 @@
     for (const e of enemies) {
       scene.remove(e.g, e.aura);
       e.g.traverse((o) => {
-        if (!o.isSprite) o.geometry?.dispose();
-        if (o.isMesh && !Array.from(mats.values()).includes(o.material)) o.material.dispose();
+        if (!o.isSprite && !o.geometry?.userData.shared) o.geometry?.dispose();
+        if (o.isMesh && !o.material.userData.shared) o.material.dispose();
         if (o.isSprite) {
           o.material.map?.dispose();
           o.material.dispose();
@@ -830,7 +841,7 @@
     saveTimer = 0;
     saveRequested = true;
     hud();
-    toast("Bem-vindo ao vale, " + profileName + ".");
+    toast("Boas-vindas ao vale, " + profileName + ".");
   }
   $("backToSlots").onclick = showRoster;
   $("switchCharacter").onclick = () => {
@@ -845,7 +856,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "Vale-de-Jade-personagens.json";
+    a.download = "Vale-de-Jade-personagens-" + new Date().toISOString().slice(0, 10) + ".json";
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
@@ -869,7 +880,7 @@
     } catch (err) {
       pendingRestore = null;
       $("rosterStatus").textContent =
-        "Backup inválido. Selecione um arquivo de personagens do Vale de Jade 0.3. Suas vagas não foram alteradas.";
+        "Backup inválido. Selecione um arquivo de personagens do Vale de Jade. Suas vagas não foram alteradas.";
     }
   };
   $("cancelRestore").onclick = () => {
@@ -911,7 +922,10 @@
     ctx.shadowBlur = 6;
     ctx.fillStyle = color;
     ctx.fillText(text, 256, 43);
-    const m = new T.SpriteMaterial({ map: new T.CanvasTexture(c), transparent: true, depthTest: false });
+    const tex = new T.CanvasTexture(c);
+    tex.generateMipmaps = false;
+    tex.minFilter = T.LinearFilter;
+    const m = new T.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
     const sprite = new T.Sprite(m);
     sprite.scale.set(4.6, 0.72, 1);
     return sprite;
@@ -956,7 +970,6 @@
     $("toast").textContent = s;
     $("toast").style.opacity = 1;
     toastTimer = 3.2;
-    $("message").textContent = s;
   }
   // Sound goes through JadeAudio (audio.js): generative music, ambience and effects.
   const sfx = (name, o) => JadeAudio.play(name, o);
@@ -1231,9 +1244,9 @@
       const x = center.x,
         z = center.z;
       for (const e of enemies.filter(
-        (e) => e.alive && !e.dormant && Math.hypot(e.g.position.x - x, e.g.position.z - z) <= c.area,
+        (e) => e.alive && !e.dormant && Math.hypot(e.g.position.x - x, e.g.position.z - z) - (e.size || 0) <= c.area,
       ))
-        damage(e, c.aoe + gearBonus.attack + gearBonus.spirit + (level - 1) * 5);
+        damage(e, c.aoe + (gearBonus.attack + gearBonus.spirit) * 2 + (level - 1) * 6);
       novaFX(x, z);
       sfx("nova", { cls: classId });
     }
@@ -1316,8 +1329,10 @@
       return;
     }
     if (e.target.matches("input:not([type=range]),textarea,select")) return;
+    if (document.getElementById("epilogue")) return;
+    if (e.key === " " && e.target.closest?.("button")) return;
     if ([" ", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) e.preventDefault();
-    const k = e.key.toLowerCase();
+    const k = /^Digit\d$/.test(e.code) ? e.code.slice(5) : e.key.toLowerCase();
     keys[k] = true;
     if (e.repeat) return;
     if (k === "i" && started && menuMode === "playing") {
@@ -1345,7 +1360,7 @@
       interact();
       return;
     }
-    if (k === "j" && started) {
+    if (k === "j" && started && menuMode === "playing") {
       if (dialogOpen) closeDialog();
       else openJournal();
       return;
@@ -1367,7 +1382,10 @@
     if (k === "2") skill(1);
     if (k === "3") skill(2);
   });
-  window.addEventListener("keyup", (e) => (keys[e.key.toLowerCase()] = false));
+  window.addEventListener("keyup", (e) => {
+    keys[e.key.toLowerCase()] = false;
+    if (/^Digit\d$/.test(e.code)) keys[e.code.slice(5)] = false;
+  });
   window.addEventListener("blur", () => {
     keysClear();
     if (running) pause();
@@ -1397,7 +1415,7 @@
         return;
       }
     }
-    const alive = enemies.filter((x) => x.alive);
+    const alive = enemies.filter((x) => x.alive && !x.dormant && x.g.visible);
     const intersections = ray.intersectObjects(
       alive.map((x) => x.g),
       true,
@@ -1559,7 +1577,7 @@
       " · TAB para trocar";
   }
   function floatingTarget() {
-    if (!running || !selected?.alive) {
+    if (!running || !selected?.alive || (selected.final && !$("bossBar").hidden)) {
       $("enemyFloat").hidden = true;
       return;
     }
@@ -1648,8 +1666,8 @@
         move((dx / len) * dt * (keys.shift ? 9 : 5.8), (dz / len) * dt * (keys.shift ? 9 : 5.8));
       }
       player.position.y =
-        Math.abs(player.position.x + 13) < 8 && Math.abs(player.position.z - 3) < 1.15
-          ? 0.35 + Math.sin(T.MathUtils.clamp((player.position.x + 22) / 12.35, 0, 1) * Math.PI) * 1.05
+        player.position.x > -21.4 && player.position.x < -5.4 && Math.abs(player.position.z - 3) < 1.15
+          ? 0.35 + Math.sin(T.MathUtils.clamp((player.position.x + 21) / 15.2, 0, 1) * Math.PI) * 1.05
           : 0;
       attackAnim = Math.max(0, attackAnim - dt);
       player.userData.arms.forEach(
@@ -1809,7 +1827,7 @@
       hudTimer = 0;
     }
     floatingTarget();
-    if (running && (saveRequested || saveTimer > 3)) saveCharacter();
+    if (running && (saveTimer > 3 || (saveRequested && Date.now() - lastSaveAt > 1500))) saveCharacter();
     renderer.render(scene, camera);
   }
   // Three connected regions, inhabitants and character-specific quest progress.
@@ -2188,7 +2206,7 @@
   function closeDialog() {
     dialogOpen = false;
     $("dialog").hidden = true;
-    if (started && menuMode === "playing") running = true;
+    if (started && menuMode === "playing" && !document.getElementById("epilogue")) running = true;
     clock.getDelta();
   }
   function talk(n) {
@@ -2246,7 +2264,7 @@
     openDialog(
       "Diário de jornada",
       "MISSÕES E EXPLORAÇÃO",
-      "Quinze regiões ligadas por pontes. Siga ao norte para as terras procedurais. M: mapa completo. Marcadores dourados: habitantes. Azul: memórias. Violeta: inimigos. Shift: correr.",
+      "Dezessete lugares ligados por pontes. Siga ao norte para as terras procedurais. M: mapa completo. Marcadores dourados: habitantes. Azul: memórias. Violeta: inimigos. Shift: correr.",
     );
     for (const [id, q] of Object.entries(QUESTS)) {
       if (!questAvailable(id)) continue;
@@ -2445,7 +2463,7 @@
     discardItem = null;
     $("discardConfirm").hidden = true;
     saveCharacter();
-    if (started && menuMode === "playing") running = true;
+    if (started && menuMode === "playing" && !document.getElementById("epilogue")) running = true;
     keysClear();
     clock.getDelta();
   }
@@ -2650,6 +2668,10 @@
     if (row.qty <= 0) bag.items.splice(bag.items.indexOf(row), 1);
   }
   function useItem(it) {
+    if ((it.key === "health" || it.key === "mana") && potionCD > 0) {
+      inventoryMessage("Aguarde " + Math.ceil(potionCD) + "s para beber outro elixir.");
+      return;
+    }
     if (it.key === "health") {
       if (hp >= 100) {
         inventoryMessage("Sua vida já está completa. O elixir foi preservado.");
@@ -2663,6 +2685,7 @@
       }
       mp = Math.min(100, mp + 65);
     } else return;
+    potionCD = 6;
     removeItemUnit(it.id);
     saveCharacter();
     hud();
@@ -2672,8 +2695,10 @@
   function putItem(it, qty = 1) {
     const row = bag.items.find((n) => n.id === it.id);
     if (row && row.qty < 999) {
-      row.qty = Math.min(999, row.qty + qty);
-      return true;
+      const n = Math.min(999 - row.qty, qty);
+      row.qty += n;
+      if (n === qty) return true;
+      qty -= n;
     }
     if (!row && bag.items.length < 60) {
       bag.items.push({ id: it.id, qty });
@@ -2738,11 +2763,11 @@
       materials = new Set(),
       textures = new Set();
     group.traverse((o) => {
-      if (!o.isSprite && o.geometry) geometries.add(o.geometry);
-      if (o.material && !Array.from(mats.values()).includes(o.material)) {
+      if (!o.isSprite && o.geometry && !o.geometry.userData.shared) geometries.add(o.geometry);
+      if (o.material && !o.material.userData.shared) {
         materials.add(o.material);
-        if (o.material.map && o.material.map !== glowTexture && o.material.map !== terrainTexture)
-          textures.add(o.material.map);
+        const map = o.material.map;
+        if (map && map !== glowTexture && map !== terrainTexture && !map.userData.shared) textures.add(map);
       }
       if (o.isInstancedMesh) o.dispose?.();
     });
@@ -2772,7 +2797,9 @@
   detailTexture.colorSpace = T.SRGBColorSpace;
   detailTexture.wrapS = detailTexture.wrapT = T.RepeatWrapping;
   detailTexture.repeat.set(3, 3);
+  detailTexture.userData.shared = true;
   const decorMaterial = M.toon();
+  decorMaterial.userData.shared = true;
   const decorCache = new Map();
   function kitGeometry(k) {
     const lit = M.Kit.merge(k.layers.lit),
@@ -3112,7 +3139,9 @@
   function castSummoner(i) {
     const c = config();
     if (i === 1) {
+      const boost = summonBoost;
       clearSummons();
+      summonBoost = boost;
       for (const kind of Object.keys(SUMMON_TYPES)) summonCreature(kind);
       magicCircle(player.position.x, player.position.z, c.color, 2.7);
       burst(player.position.x, player.position.z, "#bc88ff", 35);
@@ -3201,7 +3230,7 @@
               .filter((e) => e.alive && !e.dormant && distanceTo(e) < 13)
               .sort((a, b) => a.g.position.distanceTo(n.g.position) - b.g.position.distanceTo(n.g.position))[0];
       if (target) {
-        const dist = n.g.position.distanceTo(target.g.position);
+        const dist = n.g.position.distanceTo(target.g.position) - (target.size || 0);
         if (dist > t.range * 0.85) moveCompanion(n, target.g.position, dt, t.speed);
         if (dist < t.range && n.atk <= 0) {
           damage(
@@ -3308,14 +3337,14 @@
   function closeAtlas() {
     atlasOpen = false;
     $("atlas").hidden = true;
-    if (started && menuMode === "playing") running = true;
+    if (started && menuMode === "playing" && !document.getElementById("epilogue")) running = true;
     keysClear();
     clock.getDelta();
   }
   function drawAtlas() {
     const ctx = $("worldMap").getContext("2d"),
       sx = (x) => 270 + x * 2.05,
-      sy = (z) => 510 + z * 1.35;
+      sy = (z) => 528 + z * 1.16;
     ctx.fillStyle = "#112c33";
     ctx.fillRect(0, 0, 540, 660);
     ctx.strokeStyle = "#7d998f";
@@ -3332,19 +3361,26 @@
     ctx.moveTo(sx(0), sy(30));
     ctx.lineTo(sx(0), sy(50));
     ctx.stroke();
+    // Crystal Bridge to the Altar of the Eclipse.
+    ctx.strokeStyle = "#9d8fd0";
+    ctx.beginPath();
+    ctx.moveTo(sx(0), sy(-328));
+    ctx.lineTo(sx(0), sy(-368));
+    ctx.stroke();
     const all = [
       { x: -68, z: 0, r: 28, name: "Ruínas", tier: 3, old: true },
       { x: 0, z: 0, r: 35, name: "Santuário", tier: 1, old: true },
       { x: 68, z: 0, r: 28, name: "Bambu", tier: 2, old: true },
       { x: 0, z: 76, r: 31, name: "Cidade de Jade", tier: 1, old: true },
+      { x: 0, z: -392, r: 24, name: "Altar do Eclipse", tier: 15, old: true, altar: true },
       ...worldData.regions,
     ];
     ctx.textAlign = "center";
     for (const r of all) {
       const known = r.old || discovered.includes(r.id);
-      ctx.fillStyle = r.old ? "#628977" : known ? S.BIOMES[r.biome].ground : "#344550";
+      ctx.fillStyle = r.altar ? "#4b4262" : r.old ? "#628977" : known ? S.BIOMES[r.biome].ground : "#344550";
       ctx.beginPath();
-      ctx.ellipse(sx(r.x), sy(r.z), r.r * 1.7, r.r * 1.35, 0, 0, 7);
+      ctx.ellipse(sx(r.x), sy(r.z), r.r * 1.7, r.r * 1.16, 0, 0, 7);
       ctx.fill();
       ctx.strokeStyle = known ? "#b5c9a6" : "#65767f";
       ctx.lineWidth = 1;
@@ -3357,11 +3393,14 @@
       ctx.fillText("Nv. " + r.tier, sx(r.x), sy(r.z) + 14);
     }
     ctx.fillStyle = "#ffe397";
+    ctx.strokeStyle = "#112c33";
+    ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.arc(sx(player.position.x), sy(player.position.z), 6, 0, 7);
     ctx.fill();
+    ctx.stroke();
     ctx.font = "12px Arial";
-    ctx.fillText("NORTE · PERIGO CRESCENTE", 270, 26);
+    ctx.fillText("NORTE · PERIGO CRESCENTE", 270, 16);
     $("regionList").replaceChildren();
     const intro = document.createElement("p");
     intro.textContent =
@@ -3592,7 +3631,7 @@
     if (n.id === "hana") {
       if (!questAvailable("trial")) {
         const p = document.createElement("p");
-        p.textContent = "Noor precisa recuperar os faróis antes da prova. Termine a missão Três luzes na geada.";
+        p.textContent = "Noor precisa recuperar os faróis antes da prova. Termine a missão Três luzes na fronteira.";
         $("dialogActions").append(p);
       } else if (!trial)
         dialogButton(journey.trialWon ? "Repetir a prova dos ecos" : "Iniciar prova · três ondas", () => {
@@ -3788,7 +3827,7 @@
   }
   function resetTrial() {
     trial = null;
-    for (const e of enemies) e.dormant = false;
+    for (const e of enemies) if (e.procedural && e.region === 7) e.dormant = false;
     for (let i = enemies.length - 1; i >= 0; i--) {
       const e = enemies[i];
       if (!e.event) continue;
@@ -3812,6 +3851,7 @@
       e.reward = 50 + wave * 15;
       e.level = 6 + wave;
       e.kind = "PROVA · ONDA " + wave;
+      e.lootCycle = journey.trialRuns || 0;
       e.boss = wave === 3;
       e.aggro = 28;
     }
@@ -3831,6 +3871,7 @@
         if (trial.wave >= 3) {
           const first = !journey.trialWon;
           journey.trialWon = true;
+          journey.trialRuns = (journey.trialRuns || 0) + 1;
           resetTrial();
           if (first) {
             bag.coins += 140;
@@ -4137,8 +4178,12 @@
     const px = ((Math.cos(a) / m + 1) * innerWidth) / 2,
       py = ((1 - Math.sin(a) / m) * innerHeight) / 2;
     compass.hidden = false;
-    compass.style.left = Math.min(innerWidth - 260, Math.max(120, px)) + "px";
-    compass.style.top = Math.min(innerHeight - 250, Math.max(150, py)) + "px";
+    // Keep the compass clear of the side column and the action bar.
+    const asideLeft = document.querySelector("aside")?.getBoundingClientRect().left || innerWidth,
+      footTop = document.querySelector("footer")?.getBoundingClientRect().top || innerHeight,
+      half = (compass.offsetWidth || 160) / 2;
+    compass.style.left = Math.max(120, Math.min(asideLeft - half - 12, px)) + "px";
+    compass.style.top = Math.max(150, Math.min(footTop - 46, py)) + "px";
     compass.firstChild.style.transform = "rotate(" + -a + "rad)";
     compass.lastChild.textContent = g.label + " · " + Math.round(d) + " m";
   }
@@ -4332,6 +4377,7 @@
     }
     const walls = k.build(cityRoot, M.toon(), 0);
     walls.mesh.receiveShadow = true;
+    cameraOccluders.push(walls.mesh);
     // Gatehouse (its own mesh so the camera can avoid clipping through it).
     for (const sx of [-1, 1]) {
       k.box(2.2, 6, 2.4, "#ddd3ba", sx * 4.2, 3, -CITY.wall);
@@ -4363,7 +4409,7 @@
       for (let z = z0; z <= z1; z += 3) k.cyl(0.12, 0.16, 1.25, "#7f7566", side * 2.6, 0.55, z, 6);
     }
     k.build(scene, M.toon(), 0);
-    for (const z of [36, 44]) cityTorches.push([3.2, z]);
+    for (const z of [36, 44]) cityTorches.push([2.2, z]);
   }
   // Central plaza with a jade fountain.
   {
@@ -4380,7 +4426,7 @@
       const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
       k.sphere(0.32, "#d8b86a", Math.cos(a) * 1.1, 2.75, Math.sin(a) * 1.1, 1, 0.8, 1);
     }
-    k.build(cityRoot, M.toon(), 0);
+    cameraOccluders.push(k.build(cityRoot, M.toon(), 0).mesh);
     cityObstacle(0, 0, 3.4);
     const spray = [];
     for (let i = 0; i < 4; i++) {
@@ -4644,7 +4690,7 @@
     M.setClassLook(wei, "guardian", "#5b6b7a");
   }
   Object.assign(npcLines, {
-    lian: "Bem-vindo à Cidade de Jade, a capital que flutua ao sul do santuário. Desde que a névoa chegou, as lanternas do festival se apagaram. Reacenda-as e o povo voltará a sorrir.",
+    lian: "Boas-vindas à Cidade de Jade, a capital que flutua ao sul do santuário. Desde que a névoa chegou, as lanternas do festival se apagaram. Reacenda-as e o povo voltará a sorrir.",
     kai: "Coleciono histórias que cabem na palma da mão. As relíquias da antiga corte se espalharam pelas três ilhas do vale. Traga-as e eu as guardarei para sempre.",
     wei: "A muralha protege a cidade, mas as caravanas dependem das pontes do norte. Um viajante com a sua coragem faria a diferença na patrulha.",
   });
@@ -4761,7 +4807,7 @@
     if (player.position.z > 34 && Math.abs(player.position.x) < 3) return "Ponte da Capital";
     return regionNameV10();
   };
-  cityTorches.push(worldOf(-4.5, -24), worldOf(4.5, -24), worldOf(-4.5, -3), worldOf(4.5, -3), worldOf(-8, 9), worldOf(8, 9));
+  cityTorches.push(worldOf(-4.5, -24), worldOf(4.5, -24), worldOf(-4.5, -6), worldOf(4.5, -3), worldOf(-8, 9), worldOf(8, 9));
   const buildWildernessV10 = buildWilderness;
   buildWilderness = function (seed) {
     buildWildernessV10(seed);
@@ -5105,14 +5151,16 @@
     tag.position.y = 3.4;
     tag.scale.set(5.4, 0.85, 1);
     g.add(tag);
-    obstacle(e.x, e.z, 0.6);
-    return { e, g, fig, ghost, tag, halo, beam };
+    const block = { x: e.x, z: e.z, r: 0.6 };
+    obstacles.push(block);
+    return { e, g, fig, ghost, tag, halo, beam, block };
   });
   const heardEchoes = () => journey.lore.echoes;
   function refreshEchoes() {
     for (const v of echoViews) {
       const heard = heardEchoes().includes(v.e.id);
       v.g.visible = L.echoReady(v.e, heardEchoes());
+      v.block.r = v.g.visible ? 0.6 : -1;
       v.ghost.opacity = heard ? 0.35 : 0.78;
       v.halo.material.opacity = heard ? 0.2 : 0.7;
       v.beam.visible = !heard;
@@ -5206,6 +5254,7 @@
   };
   window.addEventListener("keydown", (ev) => {
     if (ev.key.toLowerCase() !== "c" || !started || menuMode !== "playing" || inventoryOpen || atlasOpen) return;
+    if (ev.target.matches?.("input,select,textarea")) return;
     if (document.getElementById("epilogue")) return;
     if (dialogOpen && $("dialogTitle").textContent === "Crônicas do vale") closeDialog();
     else openChronicles();
@@ -5240,7 +5289,7 @@
   loadAdventure = function (st) {
     loadAdventureV12(st);
     refreshEchoes();
-    if (!journey.lore.prologue) setTimeout(showPrologue, 400);
+    if (!journey.lore.prologue) setTimeout(() => !journey.lore.prologue && showPrologue(), 400);
   };
   refreshEchoes();
   // v1.4: final boss — Esquecimento, the shadow beneath the clouds, on the Altar of the Eclipse.
@@ -5405,7 +5454,7 @@
       },
     };
   }
-  const BOSS_HP = 12000;
+  const BOSS_HP = 15000;
   const bossGroup = new T.Group();
   scene.add(bossGroup);
   bossGroup.position.set(ARENA.x, 0, ARENA.z);
@@ -5440,11 +5489,13 @@
     dormant: true,
     model: bossModel,
     final: true,
+    size: 2.2,
   };
   enemies.push(shadowBoss);
   // The boss is huge: reach is measured from the edge of its robe, not its center.
   const BOSS_SIZE = 2.2;
   obstacle(ARENA.x, ARENA.z, BOSS_SIZE);
+  const bossObstacle = obstacles[obstacles.length - 1];
   const distanceToV14 = distanceTo;
   distanceTo = function (e) {
     const d = distanceToV14(e);
@@ -5473,9 +5524,11 @@
     }
     return false;
   }
-  function telegraph(x, z, r, delay, power, color = "#ff6b8a") {
+  function telegraph(x, z, r, delay, power, color = "#ffcf5c") {
     const m = ring(r, color, x, z, 0.12);
-    m.material.opacity = 0.9;
+    m.geometry.dispose();
+    m.geometry = new T.RingGeometry(r - 0.2, r, 64);
+    m.material.opacity = 0.95;
     const fill = new T.Mesh(
       new T.CircleGeometry(r, 40),
       new T.MeshBasicMaterial({ color, transparent: true, opacity: 0.12, depthWrite: false }),
@@ -5485,7 +5538,7 @@
     scene.add(fill);
     fb.marks.push({ x, z, r, t: delay, t0: delay, power, m, fill });
   }
-  function wave(power, speed = 9) {
+  function bossWave(power, speed = 9) {
     const gap = Math.random() * Math.PI * 2,
       width = Math.PI / 3;
     const m = new T.Mesh(
@@ -5601,7 +5654,7 @@
     fb.phase = 3;
     fb.stagger = 6;
     fb.cd = 6.5;
-    fb.eclipseCD = 14;
+    fb.eclipseCD = 7;
     bossModel.shield.visible = false;
     for (const p of pillars) setPillar(p, true);
     burst(shadowBoss.g.position.x, shadowBoss.g.position.z, "#f3e6ff", 40, 4);
@@ -5656,7 +5709,7 @@
   function bossAttack() {
     const p = player.position;
     if (fb.phase === 2) {
-      wave(24, 8);
+      bossWave(24, 8);
       fb.cd = 3.6;
       return;
     }
@@ -5664,7 +5717,7 @@
       hard = fb.phase === 3;
     bossModel.pose = 1;
     setTimeout(() => (bossModel.pose = 0), 900);
-    if (hard && fb.eclipseCD <= 0 && shadowBoss.hp < shadowBoss.max * 0.35) {
+    if (hard && fb.eclipseCD <= 0 && shadowBoss.hp < shadowBoss.max * 0.4) {
       // Total eclipse: only the light of a pillar protects.
       fb.eclipseCD = 22;
       const dark = new T.Mesh(
@@ -5687,16 +5740,21 @@
       for (let i = 0; i < (hard ? 7 : 5); i++) {
         const a = Math.random() * Math.PI * 2,
           r = i === 0 ? 0 : 2 + Math.random() * 5;
-        telegraph(p.x + Math.cos(a) * r, p.z + Math.sin(a) * r, 2, 1.25 + i * 0.08, 22, "#c08cff");
+        telegraph(p.x + Math.cos(a) * r, p.z + Math.sin(a) * r, 2, 1.25 + i * 0.08, 22, "#ffb347");
       }
       sfx("warn");
-    } else wave(26, hard ? 10 : 8.5);
+    } else bossWave(26, hard ? 10 : 8.5);
     fb.cd = hard ? 1.9 : 2.6;
   }
   function updateFight(dt) {
     const d = arenaDistance();
     shadowBoss.g.visible = shadowBoss.aura.visible = bossAvailable() && (shadowBoss.alive || fb.phase === 4);
-    if (!bossAvailable()) return;
+    bossObstacle.r = bossAvailable() && shadowBoss.alive ? BOSS_SIZE : -1;
+    if (!bossAvailable()) {
+      shadowBoss.dormant = true;
+      if (selected === shadowBoss) selected = null;
+      return;
+    }
     if (fb.phase > 0 && d > ARENA.r + 7) {
       resetFight();
       return;
@@ -5732,10 +5790,17 @@
         k.m.geometry.dispose();
         const sheltered = pillars.some((p) => p.lit && Math.hypot(player.position.x - p.x, player.position.z - p.z) < 3);
         burst(player.position.x, player.position.z, "#5b3d8f", 40, 2);
-        if (!sheltered) hurtPlayerAt(player.position.x, player.position.z, 99, 48);
+        if (!sheltered) {
+          const dodge = dodgeTime;
+          dodgeTime = 0;
+          hurtPlayerAt(player.position.x, player.position.z, 99, 48);
+          dodgeTime = Math.max(dodgeTime, dodge);
+        }
         continue;
       }
-      k.fill.material.opacity = 0.1 + (1 - Math.max(0, k.t) / k.t0) * 0.3;
+      const grow = 1 - Math.max(0, k.t) / k.t0;
+      k.fill.material.opacity = 0.2 + grow * 0.3;
+      k.fill.scale.setScalar(0.15 + grow * 0.85);
       if (k.t > 0) continue;
       fb.marks.splice(i, 1);
       scene.remove(k.m, k.fill);
@@ -5866,15 +5931,12 @@
     }
   };
   pillars.forEach((p) => (p.tag.userData.name = JadeLore.echoes[p.i].name.replace("Eco", "Pilar")));
-  let fightLast = performance.now();
-  (function fightLoop() {
-    requestAnimationFrame(fightLoop);
-    const now = performance.now(),
-      dt = Math.min(0.1, (now - fightLast) / 1000);
-    fightLast = now;
-    if (!started || menuMode !== "playing" || !running) return;
-    updateFight(dt);
-  })();
+  // The fight runs on the main frame clock, after enemy visibility is decided and before render.
+  const updateAdventureV14 = updateAdventure;
+  updateAdventure = function (dt) {
+    updateAdventureV14(dt);
+    if (started && menuMode === "playing") updateFight(dt);
+  };
   // The boss bar already shows the boss; hide the regular target card for it.
   const targetHUDV14 = targetHUD;
   targetHUD = function () {
@@ -5996,6 +6058,585 @@
         JadeAudio.set(key, input.value);
         if (key === "sfx") sfx("ui");
       };
+    }
+  }
+  // v1.5: polish pass — story guidance, click-to-move pathfinding, touch, accessibility and graphics options.
+  {
+    // ---- Guidance follows the order of the story, including the first four sanctuary quests.
+    const STORY = ["yun", "lin", "mei", "heart", "trail", "hunt", "lights", "trial", "crown", "dawn", "lanterns", "relics", "patrol", "song"];
+    const npcOf = (id) => npcs.find((n) => n.id === QUESTS[id]?.npc);
+    const storyActive = () =>
+      journey.tracked && questStates[journey.tracked] === "active"
+        ? journey.tracked
+        : STORY.find((q) => questStates[q] === "active") || null;
+    const storyNext = () =>
+      STORY.find((q) => QUESTS[q] && questAvailable(q) && questStates[q] !== "done" && questStates[q] !== "active") || null;
+    currentExpedition = storyActive;
+    const nearestOf = (list) => list.sort((a, b) => distanceTo(a) - distanceTo(b))[0]?.g.position;
+    const objectiveTargetV14b = objectiveTarget;
+    objectiveTarget = function (id) {
+      const q = QUESTS[id];
+      if (q && questProgress(id) < q.goal) {
+        if (id === "yun")
+          return nearestOf(enemies.filter((e) => e.alive && !e.procedural && !e.event && e.id <= 5));
+        if (id === "lin") return nearestOf(enemies.filter((e) => e.alive && e.id >= 10 && e.id <= 15));
+        if (id === "heart") return nearestOf(enemies.filter((e) => e.alive && e.id === 30));
+        if (id === "mei")
+          return crystalNodes
+            .filter((c) => !collected.includes(c.id))
+            .sort((a, b) => a.g.position.distanceTo(player.position) - b.g.position.distanceTo(player.position))[0]?.g.position;
+      }
+      return objectiveTargetV14b(id);
+    };
+    const FIGHT_GOALS = ["yun", "lin", "heart", "hunt", "patrol", "crown", "dawn"];
+    updateObjective = function () {
+      updateQuest();
+      updateJournalHint();
+      const id = currentExpedition();
+      if (!id) {
+        const next = storyNext(),
+          n = next && npcOf(next);
+        $("objectiveGuide").textContent = n
+          ? "Converse com " + n.name + " · " + Math.round(n.g.position.distanceTo(player.position)) + " m · J para detalhes"
+          : "Campanha concluída · explore baús, melhore equipamentos e repita a prova.";
+        return;
+      }
+      const target = objectiveTarget(id);
+      if (!target) return;
+      const dx = target.x - player.position.x,
+        dz = target.z - player.position.z,
+        d = Math.round(Math.hypot(dx, dz)),
+        direction = Math.abs(dz) > Math.abs(dx) ? (dz < 0 ? "Norte" : "Sul") : dx < 0 ? "Oeste" : "Leste",
+        ready = questProgress(id) >= QUESTS[id].goal,
+        fight = !ready && FIGHT_GOALS.includes(id);
+      $("objectiveGuide").textContent =
+        (d < 5 ? (fight ? "Alvo por perto · ataque" : "Você chegou · pressione E") : direction + " · " + d + " m") +
+        " · " +
+        (ready ? "Entregar missão" : "Objetivo acompanhado");
+    };
+    guideTarget = function () {
+      if (trial) return null;
+      const id = currentExpedition();
+      if (id) {
+        const t = objectiveTarget(id);
+        return t ? { pos: t, label: QUESTS[id].title } : null;
+      }
+      const next = storyNext(),
+        n = next && npcOf(next);
+      return n ? { pos: n.g.position, label: "Falar com " + n.name } : null;
+    };
+    const updateQuestV15 = updateQuest;
+    updateQuest = function () {
+      const id = currentExpedition();
+      if (id && !JadeCampaign.quests[id]) {
+        document.querySelector(".quest h2").textContent = "O despertar do vale";
+        // The first quest keeps the original panel, which explains spirits and guardian step by step.
+        if (id === "yun" && questProgress("yun") < QUESTS.yun.goal) updateQuestV5();
+        else {
+          const q = QUESTS[id],
+            progress = Math.min(q.goal, questProgress(id));
+          $("questText").textContent = q.title;
+          $("questProgress").textContent =
+            progress + " / " + q.goal + " · " + (progress >= q.goal ? "Volte ao NPC para entregar" : "Missão em andamento");
+          $("questBar").style.width = (progress / q.goal) * 100 + "%";
+          $("questHint").textContent = "J: diário · M: mapa · E: conversar";
+        }
+        return;
+      }
+      updateQuestV15();
+      if (id) return;
+      const next = storyNext(),
+        n = next && npcOf(next);
+      if (questStates.dawn === "done") {
+        document.querySelector(".quest h2").textContent = "A aurora voltou";
+        $("questText").textContent = "O Esquecimento adormeceu. O vale lembra de si.";
+        $("questProgress").textContent = "Campanha concluída · " + STORY.filter((q) => questStates[q] === "done").length + " / " + STORY.length + " missões";
+        $("questBar").style.width = "100%";
+        $("questHint").textContent = "Explore, complete as missões que faltam e leia as crônicas (C).";
+      } else if (n && (won || next !== "yun")) {
+        document.querySelector(".quest h2").textContent = "Próximo passo";
+        $("questText").textContent = "Converse com " + n.name + ".";
+        $("questProgress").textContent = QUESTS[next].title;
+        $("questBar").style.width = "0%";
+        $("questHint").textContent = "Siga a luz dourada · clique no chão para andar · E: conversar";
+      } else if (next === "yun" && !won && kills === 0) {
+        $("questText").textContent = "Converse com Mestre Yun, junto ao templo.";
+        $("questProgress").textContent = "Siga a luz dourada";
+        $("questHint").textContent = "Clique no chão ou use WASD para andar · E: conversar";
+      }
+    };
+    // ---- Loading: veterans skip the prologue; never wake up inside the boss arena.
+    const loadAdventureV15 = loadAdventure;
+    loadAdventure = function (st) {
+      loadAdventureV15(st);
+      const veteran = level > 1 || Object.values(questStates).some((v) => v === "done" || v === "active");
+      if (!journey.lore.prologue && veteran) {
+        journey.lore.prologue = true;
+        unlockPage("prologo", true);
+      }
+      if (arenaDistance() < ARENA.r + 2) {
+        player.position.set(0, 0, -326);
+        pet.position.copy(player.position);
+        for (const ally of summons) ally.g.position.copy(player.position);
+      }
+      updateObjective();
+    };
+
+    // ---- Regions: the Eclipse IV island is not the bridge.
+    const regionNameV15 = regionName;
+    regionName = function () {
+      const name = regionNameV15();
+      if (name === "Ponte de Cristal" && regionAt(player.position.x, player.position.z)) return regionNameV14();
+      return name;
+    };
+
+    // ---- Atlas: travel to the Crystal Bridge once the final quest is open.
+    const drawAtlasV15 = drawAtlas;
+    drawAtlas = function () {
+      drawAtlasV15();
+      if (questStates.crown !== "done" || !discovered.includes(10)) return;
+      const header = $("regionList").querySelector("h3");
+      const b = document.createElement("button");
+      b.className = "travelButton";
+      b.textContent = "Viajar: Ponte de Cristal";
+      b.onclick = () => travelTo(0, -326);
+      header?.after(b);
+    };
+    // Messages raised while the atlas is open show inside it (the toast sits under the window).
+    const toastV15 = toast;
+    toast = function (s) {
+      toastV15(s);
+      if (atlasOpen) {
+        const note = document.querySelector(".atlasPanel .note");
+        if (note) note.textContent = s;
+      }
+    };
+
+    // ---- Final arena at night: braziers on the rim and along the Crystal Bridge, softer darkness.
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2 + Math.PI / 10;
+      cityTorches.push([ARENA.x + Math.sin(a) * 21, ARENA.z + Math.cos(a) * 21]);
+    }
+    for (const z of [-335, -345, -355, -365]) cityTorches.push([1.9, z]);
+    const updateAdventureV15 = updateAdventure;
+    updateAdventure = function (dt) {
+      updateAdventureV15(dt);
+      const night = environment.cycle.night || 0;
+      if (night > 0.05 && arenaDistance() < ARENA.r + 12) ambient.intensity += 0.55 * night;
+      document.body.classList.toggle("bossFight", !$("bossBar").hidden);
+    };
+
+    // ---- Click-to-move walks around ponds, houses and trees (grid A*, capped).
+    function findPath(x0, z0, x1, z1) {
+      const STEP = 0.5,
+        pad = 12,
+        minX = Math.min(x0, x1) - pad,
+        minZ = Math.min(z0, z1) - pad,
+        W = Math.ceil((Math.abs(x1 - x0) + pad * 2) / STEP) + 1,
+        H = Math.ceil((Math.abs(z1 - z0) + pad * 2) / STEP) + 1;
+      if (W * H > 80000) return null;
+      const N = W * H,
+        cost = new Float32Array(N).fill(Infinity),
+        from = new Int32Array(N).fill(-1),
+        walk = new Int8Array(N),
+        closed = new Uint8Array(N),
+        ix = (x) => Math.max(0, Math.min(W - 1, Math.round((x - minX) / STEP))),
+        iz = (z) => Math.max(0, Math.min(H - 1, Math.round((z - minZ) / STEP))),
+        start = iz(z0) * W + ix(x0),
+        goal = iz(z1) * W + ix(x1),
+        gx = goal % W,
+        gz = (goal / W) | 0;
+      const ok = (k) => {
+        if (!walk[k]) walk[k] = legal(minX + (k % W) * STEP, minZ + ((k / W) | 0) * STEP) ? 1 : 2;
+        return walk[k] === 1;
+      };
+      const heap = [];
+      const push = (f, k) => {
+        heap.push([f, k]);
+        for (let i = heap.length - 1; i > 0; ) {
+          const p = (i - 1) >> 1;
+          if (heap[p][0] <= heap[i][0]) break;
+          [heap[p], heap[i]] = [heap[i], heap[p]];
+          i = p;
+        }
+      };
+      const pop = () => {
+        const top = heap[0],
+          last = heap.pop();
+        if (heap.length) {
+          heap[0] = last;
+          for (let i = 0; ; ) {
+            const l = i * 2 + 1,
+              r = l + 1;
+            let m = i;
+            if (l < heap.length && heap[l][0] < heap[m][0]) m = l;
+            if (r < heap.length && heap[r][0] < heap[m][0]) m = r;
+            if (m === i) break;
+            [heap[m], heap[i]] = [heap[i], heap[m]];
+            i = m;
+          }
+        }
+        return top;
+      };
+      const h = (k) => Math.hypot((k % W) - gx, ((k / W) | 0) - gz);
+      cost[start] = 0;
+      push(h(start), start);
+      let best = start,
+        expanded = 0;
+      while (heap.length && expanded++ < 40000) {
+        const [, k] = pop();
+        if (closed[k]) continue;
+        closed[k] = 1;
+        if (k === goal) {
+          best = k;
+          break;
+        }
+        if (h(k) < h(best)) best = k;
+        const kx = k % W,
+          kz = (k / W) | 0;
+        for (let dx = -1; dx <= 1; dx++)
+          for (let dz = -1; dz <= 1; dz++) {
+            if (!dx && !dz) continue;
+            const nx = kx + dx,
+              nz = kz + dz;
+            if (nx < 0 || nz < 0 || nx >= W || nz >= H) continue;
+            const n = nz * W + nx;
+            if (n !== goal && !ok(n)) continue;
+            if (dx && dz && (!ok(kz * W + nx) || !ok(nz * W + kx))) continue;
+            const c = cost[k] + (dx && dz ? 1.414 : 1);
+            if (c >= cost[n]) continue;
+            cost[n] = c;
+            from[n] = k;
+            push(c + h(n), n);
+          }
+      }
+      const cells = [];
+      for (let k = best; k >= 0; k = from[k]) cells.push(k);
+      cells.reverse();
+      const pt = (k) => new T.Vector3(minX + (k % W) * STEP, 0, minZ + ((k / W) | 0) * STEP);
+      const clear = (a, b) => {
+        const d = a.distanceTo(b);
+        for (let t = 0.25; t < d; t += 0.25)
+          if (!legal(a.x + ((b.x - a.x) * t) / d, a.z + ((b.z - a.z) * t) / d)) return false;
+        return true;
+      };
+      const path = [];
+      let anchor = new T.Vector3(x0, 0, z0);
+      for (let i = 1; i < cells.length; i++) {
+        const p = pt(cells[i]);
+        if (!clear(anchor, p)) {
+          anchor = pt(cells[i - 1]);
+          path.push(anchor);
+        }
+      }
+      path.push(best === goal ? new T.Vector3(x1, 0, z1) : pt(best));
+      return path;
+    }
+    let route = null,
+      routeNpc = null,
+      stuckClock = 0,
+      stuckFrom = new T.Vector3(),
+      rerouted = false;
+    function planRoute(goal) {
+      route = null;
+      rerouted = false;
+      stuckClock = 0;
+      stuckFrom.copy(player.position);
+      const p = findPath(player.position.x, player.position.z, goal.x, goal.z);
+      if (p && p.length > 1) {
+        route = p;
+        destination = route[0].clone();
+      }
+    }
+    renderer.domElement.addEventListener("pointerdown", (e) => {
+      if (!running || e.button !== 0) return;
+      route = null;
+      routeNpc = null;
+      if (!destination || selected) return;
+      routeNpc = npcs.find((n) => n.g.position.distanceToSquared(destination) < 0.01) || null;
+      planRoute(destination.clone());
+    });
+    function stopWalking() {
+      destination = null;
+      route = null;
+      routeNpc = null;
+      marker.visible = false;
+    }
+    const updateExpansionV15 = updateExpansion;
+    updateExpansion = function (dt) {
+      updateExpansionV15(dt);
+      if (selected) {
+        route = null;
+        routeNpc = null;
+        return;
+      }
+      if (routeNpc && routeNpc.g.position.distanceTo(player.position) < 3.6) {
+        const n = routeNpc;
+        stopWalking();
+        talk(n);
+        return;
+      }
+      if (!destination) {
+        route = null;
+        return;
+      }
+      if (route && route.length > 1 && player.position.distanceTo(route[0]) < 0.45) {
+        route.shift();
+        destination = route[0].clone();
+      }
+      // Stuck against something the path did not foresee: plan once more, then give up quietly.
+      stuckClock += dt;
+      if (stuckClock > 0.6) {
+        const moved = stuckFrom.distanceTo(player.position);
+        stuckClock = 0;
+        stuckFrom.copy(player.position);
+        if (moved < 0.05) {
+          const goal = route ? route[route.length - 1] : destination;
+          if (!rerouted && goal) {
+            planRoute(goal.clone());
+            rerouted = true;
+          } else stopWalking();
+        }
+      }
+    };
+
+    // ---- Mouse-only and touch play.
+    $("interactHint").addEventListener("click", () => running && interact());
+    $("map").addEventListener("click", () => running && openAtlas());
+    $("map").title = "Abrir o mapa do mundo (M)";
+    const pointers = new Map();
+    let pinch = 0,
+      touchDrag = false;
+    renderer.domElement.addEventListener("pointerdown", (e) => {
+      if (e.pointerType !== "touch") return;
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY });
+      touchDrag = false;
+      if (pointers.size === 2) {
+        const [a, b] = [...pointers.values()];
+        pinch = Math.hypot(a.x - b.x, a.y - b.y);
+      }
+    });
+    renderer.domElement.addEventListener("pointermove", (e) => {
+      const p = pointers.get(e.pointerId);
+      if (!p || !running) return;
+      const dx = e.clientX - p.x,
+        dy = e.clientY - p.y;
+      p.x = e.clientX;
+      p.y = e.clientY;
+      if (pointers.size === 2) {
+        const [a, b] = [...pointers.values()],
+          d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (pinch) setDistance(camDistance - (d - pinch) * 0.06);
+        pinch = d;
+        return;
+      }
+      if (!touchDrag && Math.hypot(e.clientX - p.x0, e.clientY - p.y0) > 12) {
+        touchDrag = true;
+        stopWalking();
+      }
+      if (touchDrag) {
+        camYaw -= dx * 0.008;
+        camPitch = T.MathUtils.clamp(camPitch + dy * 0.004, 0.06, 1.25);
+      }
+    });
+    const endTouch = (e) => {
+      pointers.delete(e.pointerId);
+      if (pointers.size < 2) pinch = 0;
+    };
+    renderer.domElement.addEventListener("pointerup", endTouch);
+    renderer.domElement.addEventListener("pointercancel", endTouch);
+    renderer.domElement.style.touchAction = "none";
+
+    // ---- Keyboard and focus.
+    $("nameInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !$("start").disabled) $("start").click();
+    });
+    const pauseV15 = pause;
+    const heading = document.querySelector(".creationHeader h2"),
+      chapter = document.querySelector(".creationHeader small");
+    pause = function () {
+      pauseV15();
+      heading.textContent = "Pausa";
+      chapter.textContent = "REINO DAS NUVENS · GUIA E AJUSTES";
+      $("start").focus({ preventScroll: true });
+    };
+    const showRosterV15 = showRoster;
+    showRoster = function (...args) {
+      heading.textContent = "Escolha sua jornada";
+      chapter.textContent = "REINO DAS NUVENS · CAPÍTULO I";
+      return showRosterV15(...args);
+    };
+    let dialogOpener = null;
+    const openDialogV15 = openDialog;
+    openDialog = function (...args) {
+      if (!dialogOpen) dialogOpener = document.activeElement;
+      openDialogV15(...args);
+      document.querySelector("#dialog .dialogCard")?.scrollTo?.(0, 0);
+    };
+    const closeDialogV15 = closeDialog;
+    closeDialog = function () {
+      closeDialogV15();
+      if (dialogOpener?.isConnected && dialogOpener !== document.body) dialogOpener.focus({ preventScroll: true });
+      dialogOpener = null;
+    };
+    // While a window is open, the HUD behind it is out of the Tab order.
+    const hudParts = ["header", "aside", "footer", "#cameraPanel", "#target"].map((q) => document.querySelector(q)).filter(Boolean);
+    setInterval(() => {
+      const blocked = dialogOpen || inventoryOpen || atlasOpen || (started && menuMode !== "playing") || !!document.getElementById("epilogue");
+      for (const el of hudParts) el.inert = blocked;
+    }, 150);
+
+    // ---- Status bars for screen readers.
+    for (const [bar, name] of [
+      [$("hp").parentElement, "Vida"],
+      [$("mp").parentElement, "Energia"],
+    ]) {
+      bar.setAttribute("role", "progressbar");
+      bar.setAttribute("aria-label", name);
+      bar.setAttribute("aria-valuemin", "0");
+      bar.setAttribute("aria-valuemax", "100");
+    }
+    setInterval(() => {
+      $("hp").parentElement.setAttribute("aria-valuenow", Math.round(hp));
+      $("mp").parentElement.setAttribute("aria-valuenow", Math.round(mp));
+      document.querySelector(".xp")?.setAttribute("aria-valuenow", Math.round((xp / nextXP()) * 100));
+    }, 1000);
+
+    // ---- The footer line shows rotating tips instead of repeating every toast.
+    const TIPS = [
+      "Clique no chão para andar · clique num habitante para conversar.",
+      "TAB escolhe o inimigo mais próximo · segure 1 ou Espaço para atacar sem parar.",
+      "Q esquiva por dentro das ondas · R bebe um elixir de vida.",
+      "J abre o diário · C as crônicas · M o mapa · I o inventário.",
+      "Botão direito e arraste para girar a câmera · roda do mouse para aproximar.",
+      "Shift corre · V alterna a câmera · H pausa e mostra os controles.",
+      "Bo, na forja, melhora a arma equipada · Tao compra e vende no santuário.",
+    ];
+    let tip = 0;
+    $("message").textContent = TIPS[0];
+    setInterval(() => {
+      if (!started || menuMode !== "playing") return;
+      tip = (tip + 1) % TIPS.length;
+      $("message").textContent = TIPS[tip];
+    }, 14000);
+
+    // ---- Controls in the pause menu, so H really is a guide.
+    {
+      const guide = document.createElement("div");
+      guide.id = "controlsGuide";
+      guide.innerHTML =
+        "<b>Controles</b>" +
+        "<span><kbd>WASD</kbd> / setas ou clique no chão · andar</span>" +
+        "<span><kbd>Shift</kbd> correr · <kbd>E</kbd> conversar e interagir (ou clique na dica)</span>" +
+        "<span><kbd>1</kbd> / <kbd>Espaço</kbd> atacar · <kbd>2</kbd> <kbd>3</kbd> habilidades · <kbd>TAB</kbd> alvo</span>" +
+        "<span><kbd>Q</kbd> esquiva · <kbd>R</kbd> elixir · <kbd>V</kbd> câmera · roda: zoom</span>" +
+        "<span><kbd>J</kbd> diário · <kbd>C</kbd> crônicas · <kbd>M</kbd> mapa · <kbd>I</kbd> inventário</span>" +
+        "<span>Toque: toque para andar, arraste para girar, pince para aproximar</span>";
+      $("pauseActions").prepend(guide);
+    }
+
+    // ---- Graphics quality (saved per browser). High keeps the original look.
+    const GFX_KEY = "valeDeJade.gfx";
+    const GFX = {
+      high: { ratio: 1.7, shadows: true, map: 2048 },
+      medium: { ratio: 1.25, shadows: true, map: 1024 },
+      low: { ratio: 1, shadows: false, map: 512 },
+    };
+    let gfx = "high";
+    try {
+      gfx = GFX[localStorage.getItem(GFX_KEY)] ? localStorage.getItem(GFX_KEY) : "high";
+    } catch {}
+    function applyGfx(level, refresh) {
+      const g = GFX[level];
+      renderer.setPixelRatio(Math.min(devicePixelRatio, g.ratio));
+      renderer.setSize(innerWidth, innerHeight);
+      const shadowChange = renderer.shadowMap.enabled !== g.shadows || sun.shadow.mapSize.x !== g.map;
+      renderer.shadowMap.enabled = g.shadows;
+      sun.castShadow = g.shadows;
+      if (sun.shadow.mapSize.x !== g.map) {
+        sun.shadow.mapSize.set(g.map, g.map);
+        sun.shadow.map?.dispose();
+        sun.shadow.map = null;
+      }
+      if (refresh && shadowChange)
+        scene.traverse((o) => {
+          if (o.material) for (const m of [].concat(o.material)) m.needsUpdate = true;
+        });
+    }
+    if (gfx !== "high") applyGfx(gfx, false);
+    {
+      const label = document.createElement("label");
+      label.innerHTML =
+        '▣ Gráficos <select id="gfxQuality"><option value="high">Alta</option><option value="medium">Média</option><option value="low">Leve</option></select>';
+      $("audioSettings").append(label);
+      const select = $("gfxQuality");
+      select.value = gfx;
+      select.onchange = () => {
+        gfx = select.value;
+        try {
+          localStorage.setItem(GFX_KEY, gfx);
+        } catch {}
+        applyGfx(gfx, true);
+      };
+    }
+
+    // ---- Static batching: trees and bamboo clumps become one mesh each (same look, far fewer draw calls).
+    {
+      const batchMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, metalness: 0.02 });
+      batchMat.userData.shared = true;
+      const tmp = new T.Matrix4();
+      const plain = (o) =>
+        o.isMesh && !o.isInstancedMesh && !o.children.length && o.visible && o.material?.userData.shared && o.material.isMeshStandardMaterial;
+      // Loose static scenery straight under the scene (tiles, rocks, lotus leaves, planks), grouped in 30 m cells.
+      const cells = new Map();
+      for (const o of scene.children) {
+        if (!plain(o)) continue;
+        const key = Math.floor(o.position.x / 30) + "," + Math.floor(o.position.z / 30) + "," + o.castShadow;
+        if (!cells.has(key)) cells.set(key, []);
+        cells.get(key).push(o);
+      }
+      const batches = [...cameraOccluders.filter((g) => g.isGroup).map((g) => [g, null]), ...[...cells.values()].map((l) => [scene, l])];
+      for (const [group, loose] of batches) {
+        const list = loose || [];
+        if (!loose) group.traverse((o) => o !== group && plain(o) && list.push(o));
+        if (list.length < 3) continue;
+        group.updateMatrixWorld(true);
+        const inv = group.matrixWorld.clone().invert();
+        let total = 0,
+          shadow = false;
+        const parts = list.map((o) => {
+          tmp.multiplyMatrices(inv, o.matrixWorld);
+          const g = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()).applyMatrix4(tmp);
+          total += g.attributes.position.count;
+          shadow ||= o.castShadow;
+          return [g, o.material.color];
+        });
+        const pos = new Float32Array(total * 3),
+          nor = new Float32Array(total * 3),
+          col = new Float32Array(total * 3);
+        let off = 0;
+        for (const [g, c] of parts) {
+          const n = g.attributes.position.count;
+          pos.set(g.attributes.position.array, off * 3);
+          if (g.attributes.normal) nor.set(g.attributes.normal.array, off * 3);
+          for (let i = 0; i < n; i++) col.set([c.r, c.g, c.b], (off + i) * 3);
+          off += n;
+          g.dispose();
+        }
+        const merged = new T.BufferGeometry();
+        merged.setAttribute("position", new T.BufferAttribute(pos, 3));
+        merged.setAttribute("normal", new T.BufferAttribute(nor, 3));
+        merged.setAttribute("color", new T.BufferAttribute(col, 3));
+        merged.computeBoundingSphere();
+        for (const o of list) {
+          o.parent.remove(o);
+          o.geometry.dispose();
+        }
+        const m = new T.Mesh(merged, batchMat);
+        m.castShadow = shadow;
+        m.receiveShadow = true;
+        group.add(m);
+      }
     }
   }
   // Read-only diagnostics for smoke checks and future iteration.

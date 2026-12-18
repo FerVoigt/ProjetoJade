@@ -1,14 +1,23 @@
-VALE DE JADE — ALÉM DAS NUVENS | VERSÃO 1.4
+VALE DE JADE — ALÉM DAS NUVENS | VERSÃO 1.5
 
 Extraia o ZIP inteiro e abra index.html no Chrome ou Edge.
 Não é necessário instalar nada ou conectar à internet.
+
+NOVIDADES 1.5
+Revisão completa do jogo. Chefe final mais justo em computadores lentos,
+avisos no chão dourados e mais visíveis, e o chefe não acorda antes da hora.
+O guia segue a história desde Mestre Yun. Clique para andar contorna
+obstáculos, e clicar num habitante abre a conversa. Toque: arraste para
+girar e pince para aproximar. Controles completos no menu de pausa (H).
+Opção Gráficos: Alta / Média / Leve. Ponte do lago completa, mapa com o
+Altar do Eclipse e viagem para a Ponte de Cristal. Muitas correções menores.
 
 NOVIDADES 1.4
 Chefe final: o Esquecimento, no Altar do Eclipse, ao norte das Terras do Eclipse.
 Missão A sombra sob as nuvens (Mestre Yun, depois da missão de Sora).
 Três fases: ataques com aviso no chão, escudo quebrado acendendo os cinco
 pilares (os ecos ouvidos acendem sozinhos) e o Eclipse Total.
-O epílogo agora aparece ao vencer o chefe final.
+O epílogo aparece ao entregar a missão final a Mestre Yun.
 
 NOVIDADES 1.3
 Música gerada em tempo real para cada região, com tambores no combate e
@@ -34,7 +43,7 @@ M permite viajar direto para a cidade.
 NOVIDADES 1.0
 Uma coluna de luz dourada marca o próximo objetivo no cenário.
 Fora da tela, uma seta na borda indica direção e distância.
-Entregue A última sombra a Sora para ver o epílogo da campanha.
+Entregue A última sombra a Sora e depois enfrente o chefe final (1.4).
 Interface reorganizada: avisos não se sobrepõem mais.
 
 NOVIDADES 0.8 — DIA E NOITE

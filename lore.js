@@ -234,7 +234,7 @@
       { after: "lights", text: "Com os faróis acesos, o Garça voa de novo. Faz bem ao coração de uma piloto." },
     ],
     mi: [
-      { text: "Você é o viajante que o vento trouxe? Você é mais baixo do que nas histórias." },
+      { text: "Você é o viajante que o vento trouxe? Parece menor do que nas histórias." },
       { after: "yun", text: "Disseram que você purificou os espíritos do santuário! Eles brilham? Fazem barulho?" },
       { after: "lanterns", text: "Você acendeu as lanternas! A minha é a azul. Está com o nome do meu gato." },
       { after: "crown", text: "Um colosso! Era grande assim? Maior? Eu sabia!" },
