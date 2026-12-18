@@ -1,9 +1,50 @@
 # Vale de Jade — Além das nuvens
 
 Protótipo 3D solo de fantasia oriental, desenvolvido em JavaScript e Three.js.
-**Versão 1.1:** visual totalmente refeito, a nova Cidade de Jade e três missões novas.
+**Versão 1.4:** chefe final no Altar do Eclipse, música e efeitos sonoros gerados em tempo real (1.3) e a história completa do reino (1.2).
 
 ![Santuário da Aurora](previa.png)
+
+## Novidades da 1.4: o chefe final
+
+A campanha agora termina numa luta única contra o **Esquecimento**, a sombra que os colossos seguravam sob as nuvens.
+
+- **Como chegar:** depois de derrotar um colosso (missão de Sora), volte ao Mestre Yun. Ele entrega a missão final, **A sombra sob as nuvens**. Uma **Ponte de Cristal** ao norte das Terras do Eclipse leva ao **Altar do Eclipse**, uma arena flutuante com cinco pilares.
+- **Fase 1:** o chefe ataca com garras (círculo vermelho), chuva de sombras (vários círculos) e ondas que se espalham pela arena. Cada onda tem uma abertura: passe por ela ou use a esquiva (Q). Com 80% de vida, ele chama dois ecos esquecidos.
+- **Fase 2, o escudo:** com 60% de vida, ele fica imune. Acenda os cinco pilares com E para quebrar o escudo. Os pilares dos ecos que você já ouviu na missão A Canção da Aurora acendem sozinhos, então a história ajuda na luta.
+- **Fase 3, o eclipse:** com o escudo quebrado, ele fica atordoado e recebe 50% a mais de dano. Depois os ataques aceleram, e com 35% de vida vem o **Eclipse Total**: só o círculo de luz de um pilar aceso protege.
+- **Regras da luta:** a barra do chefe no topo mostra a fase, a vida e o escudo, e a luta tem música própria. Sair da arena ou cair reinicia a luta, e dá para enfrentá-lo de novo depois de vencer.
+- **Recompensa:** vencer libera a página "O Esquecimento" nas Crônicas. Ao entregar a missão a Yun, aparecem o epílogo e a conversa final.
+
+![Altar do Eclipse](chefe-final.png)
+
+## Novidades da 1.3: som e música
+
+Todo o áudio é criado em tempo real pelo navegador (Web Audio), sem arquivos de som de terceiros.
+
+- **Trilha por região:** santuário, Cidade de Jade, floresta, ruínas, deserto, geada e eclipse têm escala, andamento e instrumentos próprios (cítara dedilhada, flauta de bambu, sinos de templo, palheta e tambores). As melodias são geradas a partir de motivos curtos que se repetem com variações, então a música nunca fica igual. A troca entre regiões é suave.
+- **Combate:** tambores taiko entram durante a luta e saem quando ela termina. À noite a música fica mais calma.
+- **Ambiente:** vento, pássaros de dia e grilos à noite.
+- **Efeitos:**
+  - ataques próprios de cada classe;
+  - impacto, derrota de inimigos, dano recebido e aviso de golpe inimigo;
+  - cura, esquiva, elixir, invocação e subida de nível;
+  - aceitar e entregar missões, moedas, baús, lanternas, páginas das Crônicas e a melodia dos ecos;
+  - passos que mudam conforme o chão (pedra, neve ou grama).
+- **Volume:** o som já começa ligado. O menu de pausa (H) tem controles separados para música e efeitos, e a escolha fica salva.
+
+## Novidades da 1.2: a história do vale
+
+A história completa está em [LORE.md](LORE.md). No jogo, ela aparece assim:
+
+- **Prólogo curto** na primeira entrada de cada personagem.
+- **Perguntas opcionais** (botões ❝) em todos os habitantes, com respostas de duas ou três frases. A ✦ marca uma pergunta que revela uma página nova, e **…** sobre a cabeça indica que o habitante ainda tem história para contar.
+- **Falas que mudam** conforme a campanha avança.
+- **Quatro novos habitantes na capital:** Vó Shan (contadora de histórias), Irmão Qing (monge do pagode), Capitã Feng (piloto celeste) e Mi (criança curiosa).
+- **Os Cinco Ecos:** figuras de luz que cantam os versos da Canção da Aurora. Quatro ficam ao lado dos acampamentos do norte, e a última aparece no santuário depois das outras. Eles fazem parte da missão nova **A Canção da Aurora** (Irmão Qing).
+- **Crônicas do vale** (tecla **C** ou pelo diário): 20 páginas, com dicas de onde achar as que faltam.
+
+![Conversa com Vó Shan](historias.png)
 
 ## Novidades da 1.1
 
@@ -246,6 +287,7 @@ retornar ao santuário.
 | M | Mapa completo |
 | E | Conversar / coletar memória próxima |
 | J | Diário de missões |
+| C | Crônicas do vale |
 | V / roda | Alternar câmera / ajustar distância |
 | Botão direito + arrastar | Girar câmera |
 | H / Esc | Pausar; Esc fecha a janela atual |
@@ -289,6 +331,8 @@ A versão 0.6 também foi verificada com aceites e entregas da campanha, três f
 - `systems.js`: catálogo de itens e geração determinística do mundo.
 - `storage.js`: validação, três personagens e cópia de recuperação.
 - `campaign.js` / `campaign.test.cjs`: campanha, validação e regras da forja.
+- `lore.js` / `lore.test.cjs`: história, páginas das Crônicas, perguntas, falas e ecos.
+- `audio.js` / `audio.test.cjs`: música por região, ambiente e efeitos sonoros (Web Audio).
 - `systems.test.cjs`: testes das regras e da compatibilidade.
 - `vendor/`: Three.js 0.160.0 e licença MIT para funcionamento offline.
 
@@ -297,7 +341,7 @@ original; nenhum arquivo, personagem ou código de Zu Online foi utilizado.
 
 ## Verificação das regras
 
-Com Node.js: `node systems.test.cjs`, `node campaign.test.cjs` e `node economy.test.cjs`.
+Com Node.js: `node systems.test.cjs`, `node campaign.test.cjs`, `node economy.test.cjs`, `node lore.test.cjs` e `node audio.test.cjs`.
 Os testes da economia cobrem limites, conservação de recursos, estoque compartilhado,
 recompensas únicas por renovação e cancelamento quando o armazenamento falha.
 

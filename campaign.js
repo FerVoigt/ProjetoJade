@@ -81,7 +81,29 @@
       coins: 200,
       item: ["robe", 5, "rare"],
     },
+    // Final quest: the shadow beneath the clouds, on the Altar of the Eclipse.
+    dawn: {
+      npc: "yun",
+      requires: "crown",
+      title: "A sombra sob as nuvens",
+      text: "O colosso caiu, e a sombra que ele segurava despertou. Atravesse a Ponte de Cristal ao norte das Terras do Eclipse e enfrente o Esquecimento no altar. Quando o escudo dele subir, acenda os pilares: os ecos que você já ouviu acendem sozinhos.",
+      goal: 1,
+      reward: 900,
+      coins: 600,
+      item: ["amulet", 10, "epic"],
+    },
+    // Lore quest: the five echoes of the Song of Dawn.
+    song: {
+      npc: "qing",
+      title: "A Canção da Aurora",
+      text: "Os Cinco Ecos ainda cantam presos em cristais. Raiz, Brasa, Geada e Crepúsculo esperam junto aos acampamentos da ponte central, ao norte. A Aurora só canta no santuário, depois das outras quatro. Ouça os cinco versos e volte. Ecos já ouvidos também contam.",
+      goal: 5,
+      reward: 260,
+      coins: 180,
+      item: ["amulet", 6, "epic"],
+    },
   };
+  const Lore = root.JadeLore || (typeof require !== "undefined" ? require("./lore.js") : null);
   function clean(raw, oldEnemies = []) {
     const s = raw && typeof raw === "object" ? raw : {},
       num = (x, max, d = 0) => (Number.isFinite(x) ? Math.floor(Math.max(0, Math.min(max, x))) : d),
@@ -93,8 +115,10 @@
       beacons: ids(s.beacons, 2),
       chests: ids(s.chests, 11),
       trialWon: s.trialWon === true,
+      finalWon: s.finalWon === true,
       cityLanterns: ids(s.cityLanterns, 4),
       relics: ids(s.relics, 2),
+      lore: Lore.clean(s.lore),
       tracked: Object.hasOwn(quests, s.tracked) ? s.tracked : null,
     };
   }

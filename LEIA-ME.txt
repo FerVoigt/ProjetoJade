@@ -1,7 +1,26 @@
-VALE DE JADE — ALÉM DAS NUVENS | VERSÃO 1.1
+VALE DE JADE — ALÉM DAS NUVENS | VERSÃO 1.4
 
 Extraia o ZIP inteiro e abra index.html no Chrome ou Edge.
 Não é necessário instalar nada ou conectar à internet.
+
+NOVIDADES 1.4
+Chefe final: o Esquecimento, no Altar do Eclipse, ao norte das Terras do Eclipse.
+Missão A sombra sob as nuvens (Mestre Yun, depois da missão de Sora).
+Três fases: ataques com aviso no chão, escudo quebrado acendendo os cinco
+pilares (os ecos ouvidos acendem sozinhos) e o Eclipse Total.
+O epílogo agora aparece ao vencer o chefe final.
+
+NOVIDADES 1.3
+Música gerada em tempo real para cada região, com tambores no combate e
+versão mais calma à noite. Vento, pássaros e grilos. Efeitos para golpes,
+magias, passos, missões, moedas e baús. Volume de música e efeitos no
+menu de pausa (H). Nenhum arquivo de som de terceiros.
+
+NOVIDADES 1.2
+História completa do reino (veja LORE.md), contada em conversas curtas e opcionais.
+Prólogo, falas que mudam com a campanha e Crônicas do vale (tecla C, 20 páginas).
+Novos habitantes na capital: Vó Shan, Irmão Qing, Capitã Feng e Mi.
+Missão A Canção da Aurora: encontre os Cinco Ecos espalhados pelo reino.
 
 NOVIDADES 1.1
 Visual refeito: personagens com rosto, cabelo e figurino por classe;
