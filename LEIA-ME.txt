@@ -1,7 +1,22 @@
-VALE DE JADE — ALÉM DAS NUVENS | TESTE 0.8
+VALE DE JADE — ALÉM DAS NUVENS | VERSÃO 1.1
 
 Extraia o ZIP inteiro e abra index.html no Chrome ou Edge.
 Não é necessário instalar nada ou conectar à internet.
+
+NOVIDADES 1.1
+Visual refeito: personagens com rosto, cabelo e figurino por classe;
+habitantes distintos; inimigos animados; vegetação própria em cada bioma;
+mar de nuvens sob as ilhas.
+Nova Cidade de Jade ao sul do santuário: muralha, pagode de cinco andares,
+praça, mercado, casas, cidadãos andando e barco voador.
+Três missões novas na cidade: Lian (lanternas), Kai (relíquias), Wei (patrulha).
+M permite viajar direto para a cidade.
+
+NOVIDADES 1.0
+Uma coluna de luz dourada marca o próximo objetivo no cenário.
+Fora da tela, uma seta na borda indica direção e distância.
+Entregue A última sombra a Sora para ver o epílogo da campanha.
+Interface reorganizada: avisos não se sobrepõem mais.
 
 NOVIDADES 0.8 — DIA E NOITE
 Ciclo de 12 minutos de jogo ativo, salvo separadamente em cada personagem.
