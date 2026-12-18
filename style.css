@@ -2264,3 +2264,23 @@ footer .controls {
 #epilogue.prologue .epiCard p {
   margin-bottom: 12px;
 }
+/* v1.3: audio settings in the pause menu. */
+#audioSettings {
+  display: flex;
+  gap: 18px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  width: 100%;
+  color: #e7dcb8;
+  font-size: 13px;
+}
+#audioSettings label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#audioSettings input {
+  width: 120px;
+  accent-color: #d8b86a;
+}

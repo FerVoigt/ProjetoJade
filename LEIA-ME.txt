@@ -1,7 +1,13 @@
-VALE DE JADE — ALÉM DAS NUVENS | VERSÃO 1.2
+VALE DE JADE — ALÉM DAS NUVENS | VERSÃO 1.3
 
 Extraia o ZIP inteiro e abra index.html no Chrome ou Edge.
 Não é necessário instalar nada ou conectar à internet.
+
+NOVIDADES 1.3
+Música gerada em tempo real para cada região, com tambores no combate e
+versão mais calma à noite. Vento, pássaros e grilos. Efeitos para golpes,
+magias, passos, missões, moedas e baús. Volume de música e efeitos no
+menu de pausa (H). Nenhum arquivo de som de terceiros.
 
 NOVIDADES 1.2
 História completa do reino (veja LORE.md), contada em conversas curtas e opcionais.

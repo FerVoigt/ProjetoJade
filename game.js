@@ -958,26 +958,10 @@
     toastTimer = 3.2;
     $("message").textContent = s;
   }
-  let audio = null,
-    sound = false;
+  // Sound goes through JadeAudio (audio.js): generative music, ambience and effects.
+  const sfx = (name, o) => JadeAudio.play(name, o);
   function tone(f, d = 0.12) {
-    if (!sound) return;
-    try {
-      audio ??= new (window.AudioContext || window.webkitAudioContext)();
-      audio.resume();
-      const o = audio.createOscillator(),
-        g = audio.createGain();
-      o.type = "sine";
-      o.frequency.setValueAtTime(f, audio.currentTime);
-      o.frequency.exponentialRampToValueAtTime(f * 0.7, audio.currentTime + d);
-      g.gain.setValueAtTime(0.055, audio.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + d);
-      o.connect(g).connect(audio.destination);
-      o.start();
-      o.stop(audio.currentTime + d);
-    } catch (e) {
-      sound = false;
-    }
+    sfx("tone", { f, d });
   }
   const glowCanvas = document.createElement("canvas");
   glowCanvas.width = glowCanvas.height = 64;
@@ -1144,7 +1128,7 @@
     if (e.id === 5) {
       won = true;
       toast("O santuário está em paz. Volte ao Mestre Yun!");
-      tone(880, 0.8);
+      sfx("fanfare");
     } else if (e.id < 5) {
       kills++;
       if (kills === 5) {
@@ -1204,7 +1188,7 @@
       cds[i] = maxCds[i];
       healFX();
       burst(player.position.x, player.position.z, c.color, 16);
-      tone(660, 0.4);
+      sfx("heal");
       toast(classId === "guardian" ? "Égide ativa · 65% de proteção por 5s" : "Vida restaurada · +" + c.heal);
       return;
     }
@@ -1241,7 +1225,7 @@
         damage(target, n);
         slash(c.color);
       }
-      tone(classId === "mage" ? 580 : 350);
+      sfx("attack", { cls: classId });
     } else {
       const center = classId === "mage" ? target.g.position : player.position;
       const x = center.x,
@@ -1251,7 +1235,7 @@
       ))
         damage(e, c.aoe + gearBonus.attack + gearBonus.spirit + (level - 1) * 5);
       novaFX(x, z);
-      tone(520, 0.35);
+      sfx("nova", { cls: classId });
     }
   }
   function pause() {
@@ -1310,10 +1294,13 @@
     }
   };
   $("helpBtn").onclick = pause;
+  const soundLabel = () =>
+    ($("soundBtn").querySelector("span").textContent = JadeAudio.settings.enabled ? "Som ligado" : "Som desligado");
+  soundLabel();
   $("soundBtn").onclick = () => {
-    sound = !sound;
-    $("soundBtn").querySelector("span").textContent = sound ? "Som ligado" : "Som desligado";
-    tone(620, 0.3);
+    JadeAudio.set("enabled", !JadeAudio.settings.enabled);
+    soundLabel();
+    sfx("ui");
   };
   document.querySelectorAll("[data-skill]").forEach((b) => (b.onclick = () => skill(Number(b.dataset.skill))));
   window.addEventListener("keydown", (e) => {
@@ -1700,6 +1687,7 @@
           const warning = ring(e.type === "wisp" ? 1.7 : 2.5, "#ff7759", victim.position.x, victim.position.z, 0.12);
           addFX(warning, 0.7, { grow: 0.15 });
           e.strike = { x: victim.position.x, z: victim.position.z };
+          if (distance < 18) sfx("warn");
         }
         if (e.windup) {
           e.windup -= dt;
@@ -3143,7 +3131,7 @@
     mp -= c.costs[i];
     cds[i] = c.cooldowns[i];
     saveRequested = true;
-    tone(240, 0.5);
+    sfx("summon");
     updateSummonHUD();
   }
   function enemyVictim(e) {
@@ -3168,7 +3156,7 @@
     if (dodgeTime <= 0 && Math.hypot(player.position.x - e.strike.x, player.position.z - e.strike.z) < radius) {
       combatTime = 6;
       hp -= power * config().armor * (shieldTime > 0 ? 0.35 : 1) * (1 - Math.min(0.65, gearBonus.defense / 100));
-      tone(140, 0.12);
+      sfx("hurt");
       if (hp <= 0) {
         respawn();
         return true;
@@ -3690,6 +3678,7 @@
       if (a.id % 3 === 1)
         putItem(S.item(a.id % 2 ? "robe" : S.WEAPONS[classId], Math.max(1, Math.floor(r.tier * 0.7)), "rare"));
       burst(a.g.position.x, a.g.position.z, "#ffe0a1", 24);
+      sfx("chest");
       toast("Baú encontrado · moedas, essências e suprimentos!");
     } else {
       if (questStates.lights !== "active") {
@@ -3741,7 +3730,7 @@
       );
       addFX(m, 0.4);
     }
-    tone(420, 0.15);
+    sfx("dodge");
   }
   function quickElixir() {
     if (!running || potionCD > 0) return;
@@ -3758,6 +3747,7 @@
     removeItemUnit(row.id);
     potionCD = 6;
     healFX();
+    sfx("potion");
     saveRequested = true;
     toast("Elixir de vida · +60 PV");
   }
@@ -4180,9 +4170,7 @@
       clock.getDelta();
     };
     el.querySelector("button").focus();
-    tone(523, 0.4);
-    setTimeout(() => tone(659, 0.4), 180);
-    setTimeout(() => tone(784, 0.7), 360);
+    sfx("fanfare");
   }
   const rewardCampaignV6 = rewardCampaign;
   rewardCampaign = function (id) {
@@ -4868,7 +4856,7 @@
       toast("Relíquia recuperada · " + journey.relics.length + " / 3");
       refreshRelics();
     }
-    tone(740, 0.25);
+    sfx("chime");
     saveRequested = true;
     updateObjective();
   };
@@ -5041,7 +5029,7 @@
     readPages().push(id);
     saveRequested = true;
     const page = L.pageById(id);
-    if (!quiet) tone(880, 0.18);
+    if (!quiet) sfx("page");
     return page;
   }
   function newPageNote(page) {
@@ -5133,12 +5121,11 @@
   function nearEcho() {
     return echoViews.find((v) => v.g.visible && Math.hypot(v.e.x - player.position.x, v.e.z - player.position.z) < 3.2);
   }
-  const SCALE = [523, 587, 659, 784, 880];
   function listenEcho(v) {
     const first = !heardEchoes().includes(v.e.id);
     const page = L.pageById(v.e.page);
     openDialog(v.e.name, "VOZ DA CANÇÃO DA AURORA · " + (first ? heardEchoes().length + 1 : heardEchoes().length) + " / 5", page.text);
-    SCALE.slice(v.e.id, v.e.id + 3).forEach((f, i) => setTimeout(() => tone(f, 0.5), i * 260));
+    sfx("echo", { id: v.e.id });
     if (first) {
       heardEchoes().push(v.e.id);
       newPageNote(unlockPage(v.e.page, true));
@@ -5256,6 +5243,107 @@
     if (!journey.lore.prologue) setTimeout(showPrologue, 400);
   };
   refreshEchoes();
+  // v1.3: music by region, ambience, footsteps and event sounds.
+  {
+    const unlock = () => JadeAudio.unlock();
+    window.addEventListener("pointerdown", unlock, true);
+    window.addEventListener("keydown", unlock, true);
+    const damageV13 = damage;
+    damage = function (e, n) {
+      const live = e.alive && !e.dormant;
+      damageV13(e, n);
+      if (live) sfx(e.alive ? "hit" : "defeat", { heavy: e.boss });
+    };
+    const awardXPV13 = awardXP;
+    awardXP = function (amount) {
+      const before = level;
+      awardXPV13(amount);
+      if (level > before) sfx("levelup");
+    };
+    const dialogButtonV13 = dialogButton;
+    dialogButton = function (text, fn) {
+      const kind = /^Aceitar/.test(text) ? "accept" : /^Entregar/.test(text) ? "quest" : "ui";
+      dialogButtonV13(text, (...args) => {
+        sfx(kind);
+        return fn(...args);
+      });
+    };
+    const openDialogV13 = openDialog;
+    openDialog = function (...args) {
+      if (!dialogOpen) sfx("open");
+      openDialogV13(...args);
+    };
+    // Which piece of music fits where the player stands.
+    let lastZone = "sanctuary";
+    function musicZone() {
+      if (!started) return "title";
+      const p = player.position;
+      if (Math.hypot(p.x - CITY.x, p.z - CITY.z) < CITY.r + 2 || (Math.abs(p.x) < 3 && p.z > 33 && p.z < 50))
+        return (lastZone = "city");
+      const r = regionAt(p.x, p.z);
+      if (r) return (lastZone = ["forest", "desert", "frost", "eclipse"][r.biome] || "forest");
+      if (p.z < -35) return lastZone;
+      return (lastZone = p.x > 39 ? "forest" : p.x < -39 ? "ruins" : "sanctuary");
+    }
+    function surface() {
+      const z = musicZone();
+      return z === "city" ? "stone" : z === "frost" ? "snow" : "grass";
+    }
+    let lastPos = null,
+      stride = 0,
+      coins = null,
+      coinBag = null,
+      tick = 0,
+      last = performance.now();
+    (function audioLoop() {
+      requestAnimationFrame(audioLoop);
+      const now = performance.now(),
+        dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      const playing = started && menuMode === "playing";
+      if (playing && running) {
+        const p = player.position;
+        if (lastPos) {
+          const d = Math.hypot(p.x - lastPos.x, p.z - lastPos.z);
+          stride += d < 2 ? d : 0;
+          if (stride > 1.35) {
+            stride = 0;
+            sfx("step", { surface: surface() });
+          }
+        }
+        lastPos = { x: p.x, z: p.z };
+      }
+      if (bag !== coinBag) {
+        coinBag = bag;
+        coins = bag?.coins;
+      } else if (bag && bag.coins !== coins) {
+        if (started) sfx("coin");
+        coins = bag.coins;
+      }
+      tick += dt;
+      if (tick < 0.2) return;
+      tick = 0;
+      JadeAudio.update({
+        zone: musicZone(),
+        night: started ? environment.cycle?.night || 0 : 0,
+        combat: playing && (combatTime > 0 || !!trial),
+        paused: started && menuMode !== "playing",
+      });
+    })();
+    // Volume sliders in the pause menu.
+    for (const [id, key] of [
+      ["musicVol", "music"],
+      ["sfxVol", "sfx"],
+    ]) {
+      const input = $(id);
+      if (!input) continue;
+      input.value = JadeAudio.settings[key];
+      input.oninput = () => {
+        JadeAudio.set(key, input.value);
+        if (key === "sfx") sfx("ui");
+      };
+    }
+  }
   // Read-only diagnostics for smoke checks and future iteration.
   window.valeDeJade = {
     getState: () => ({

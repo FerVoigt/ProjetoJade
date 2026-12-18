@@ -1,9 +1,24 @@
 # Vale de Jade — Além das nuvens
 
 Protótipo 3D solo de fantasia oriental, desenvolvido em JavaScript e Three.js.
-**Versão 1.2:** história completa do reino, contada por habitantes em conversas curtas e opcionais.
+**Versão 1.3:** música e efeitos sonoros gerados em tempo real, além da história completa do reino (1.2).
 
 ![Santuário da Aurora](previa.png)
+
+## Novidades da 1.3: som e música
+
+Todo o áudio é criado em tempo real pelo navegador (Web Audio), sem arquivos de som de terceiros.
+
+- **Trilha por região:** santuário, Cidade de Jade, floresta, ruínas, deserto, geada e eclipse têm escala, andamento e instrumentos próprios (cítara dedilhada, flauta de bambu, sinos de templo, palheta e tambores). As melodias são geradas a partir de motivos curtos que se repetem com variações, então a música nunca fica igual. A troca entre regiões é suave.
+- **Combate:** tambores taiko entram durante a luta e saem quando ela termina. À noite a música fica mais calma.
+- **Ambiente:** vento, pássaros de dia e grilos à noite.
+- **Efeitos:**
+  - ataques próprios de cada classe;
+  - impacto, derrota de inimigos, dano recebido e aviso de golpe inimigo;
+  - cura, esquiva, elixir, invocação e subida de nível;
+  - aceitar e entregar missões, moedas, baús, lanternas, páginas das Crônicas e a melodia dos ecos;
+  - passos que mudam conforme o chão (pedra, neve ou grama).
+- **Volume:** o som já começa ligado. O menu de pausa (H) tem controles separados para música e efeitos, e a escolha fica salva.
 
 ## Novidades da 1.2: a história do vale
 
@@ -304,6 +319,7 @@ A versão 0.6 também foi verificada com aceites e entregas da campanha, três f
 - `storage.js`: validação, três personagens e cópia de recuperação.
 - `campaign.js` / `campaign.test.cjs`: campanha, validação e regras da forja.
 - `lore.js` / `lore.test.cjs`: história, páginas das Crônicas, perguntas, falas e ecos.
+- `audio.js` / `audio.test.cjs`: música por região, ambiente e efeitos sonoros (Web Audio).
 - `systems.test.cjs`: testes das regras e da compatibilidade.
 - `vendor/`: Three.js 0.160.0 e licença MIT para funcionamento offline.
 
@@ -312,7 +328,7 @@ original; nenhum arquivo, personagem ou código de Zu Online foi utilizado.
 
 ## Verificação das regras
 
-Com Node.js: `node systems.test.cjs`, `node campaign.test.cjs`, `node economy.test.cjs` e `node lore.test.cjs`.
+Com Node.js: `node systems.test.cjs`, `node campaign.test.cjs`, `node economy.test.cjs`, `node lore.test.cjs` e `node audio.test.cjs`.
 Os testes da economia cobrem limites, conservação de recursos, estoque compartilhado,
 recompensas únicas por renovação e cancelamento quando o armazenamento falha.
 
