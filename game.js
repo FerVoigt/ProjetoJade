@@ -4164,7 +4164,7 @@
       '<div class="epiCard"><small>REINO DAS NUVENS · EPÍLOGO</small><h2>A névoa se dissipa</h2>' +
       "<p>Com a última sombra derrotada, a luz volta a correr pelas pontes. Sora ergue a lâmina forjada com os ecos recuperados e o vale, pela primeira vez em séculos, amanhece sem medo.</p>" +
       '<div class="epiStats"><div><b></b><span>Nível</span></div><div><b></b><span>Regiões descobertas</span></div><div><b></b><span>Baús abertos</span></div><div><b></b><span>Moedas de jade</span></div></div>' +
-      '<p class="epiNote">Campanha Além das nuvens concluída. O mundo continua aberto: explore os baús restantes, reforce sua arma com Bo, repita a prova dos ecos e enfrente os outros colossos.</p>' +
+      '<p class="epiNote">Mestre Yun, no santuário, tem uma última história para você. Campanha Além das nuvens concluída. O mundo continua aberto: explore os baús restantes, reforce sua arma com Bo, repita a prova dos ecos e enfrente os outros colossos.</p>' +
       "<button>Continuar a jornada →</button></div>";
     const st = el.querySelectorAll(".epiStats b");
     st[0].textContent = level;
@@ -5005,6 +5005,257 @@
       if (b) e.model.body.material.color.set("#ffffff").lerp(new T.Color(b.rock), 0.5);
     }
   };
+  // v1.2: lore — storytellers, the five echoes of the Song of Dawn, chronicles and prologue.
+  const L = JadeLore;
+  Object.assign(NPC_STYLES, {
+    shan: { hairStyle: "bun", hair: "#dcd7cc", skin: "#d9ad86", trim: "#e2c27a", scale: 0.94 },
+    qing: { hairStyle: "bald", hair: "#2a2622", skin: "#c69472", trim: "#7b3f2a" },
+    feng: { hairStyle: "short", hair: "#3b2a22", hat: "band", trim: "#e4b547", skin: "#e8c29f" },
+    mi: { hairStyle: "twin", hair: "#2a2622", skin: "#e8c29f", trim: "#f4e3a1", scale: 0.68 },
+  });
+  for (const [id, name, title, lx, lz, color] of [
+    ["shan", "Vó Shan", "Contadora de histórias", -5, -3, "#8a5a7a"],
+    ["feng", "Capitã Feng", "Piloto celeste", 5.5, -4, "#3f6f8f"],
+    ["qing", "Irmão Qing", "Monge do pagode", 4.6, 12.2, "#d08a3a"],
+    ["mi", "Mi", "Criança da capital", -6.5, 2.5, "#e0a040"],
+  ]) {
+    addNPC(id, name, title, lx, CITY.z + lz, color);
+    const n = npcs[npcs.length - 1];
+    n.g.rotation.y = Math.atan2(-lx, -lz);
+    obstacle(n.g.position.x, n.g.position.z, 0.45);
+  }
+  // A small speech mark over inhabitants that still have stories to tell.
+  for (const n of npcs) {
+    const holder = new T.Group();
+    const s = label("…", "#bfe9ff");
+    s.scale.set(1.6, 0.5, 1);
+    holder.add(s);
+    holder.position.y = 3.75;
+    holder.visible = false;
+    n.g.add(holder);
+    n.loreMark = holder;
+  }
+  const readPages = () => journey.lore.pages;
+  function unlockPage(id, quiet) {
+    if (!id || readPages().includes(id)) return null;
+    readPages().push(id);
+    saveRequested = true;
+    const page = L.pageById(id);
+    if (!quiet) tone(880, 0.18);
+    return page;
+  }
+  function newPageNote(page) {
+    if (!page) return;
+    const s = document.createElement("small");
+    s.className = "loreNew";
+    s.textContent = "✦ Nova página nas Crônicas: " + page.title + " · C para ler";
+    $("dialogText").append(document.createElement("br"), s);
+  }
+  // Conversation topics and greetings that change with the story.
+  const talkV12 = talk;
+  talk = function (n) {
+    talkV12(n);
+    const greet = L.greetingFor(n.id, questStates);
+    if (greet) $("dialogText").textContent = greet;
+    const list = L.topicsFor(n.id, questStates);
+    if (!list.length) return;
+    const box = document.createElement("div");
+    box.className = "loreTopics";
+    for (const t of list) {
+      const b = document.createElement("button");
+      const mark = () => {
+        b.classList.toggle("read", !t.page || readPages().includes(t.page));
+        b.textContent = "❝ " + t.ask + (t.page && !readPages().includes(t.page) ? " ✦" : "");
+      };
+      mark();
+      b.onclick = () => {
+        $("dialogText").textContent = t.text;
+        newPageNote(unlockPage(t.page));
+        if (!t.page) b.classList.add("read");
+        mark();
+      };
+      box.append(b);
+    }
+    $("dialogActions").prepend(box);
+  };
+  // The five echoes: translucent singers standing on crystal shards.
+  const echoViews = L.echoes.map((e) => {
+    const g = M.group(scene, e.x, 0, e.z);
+    const fig = human({ robe: e.color, hairStyle: "long", hair: e.color, skin: e.color, trim: "#ffffff" });
+    g.add(fig);
+    fig.position.set(0, 0.4, 0);
+    fig.userData.sword.visible = false;
+    const ghost = new T.MeshBasicMaterial({
+      color: new T.Color(e.color).multiplyScalar(0.92),
+      transparent: true,
+      opacity: 0.78,
+      depthWrite: false,
+    });
+    fig.traverse((m) => {
+      if (!m.isMesh) return;
+      if (m.material?.side === T.BackSide) m.visible = false;
+      else m.material = ghost;
+    });
+    const k = new M.Kit();
+    k.add(new T.OctahedronGeometry(0.5), e.color, 0, 0.35, 0, 0, 0, 0, 1.3, 0.7, 1.3, "glow");
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2;
+      k.add(new T.OctahedronGeometry(0.22), e.color, Math.cos(a) * 1.1, 0.2, Math.sin(a) * 1.1, 0, a, 0.4, 1, 1.8, 1, "glow");
+    }
+    k.build(g, M.toon(), 0);
+    const halo = ring(1.5, e.color, 0, 0);
+    scene.remove(halo);
+    g.add(halo);
+    // A soft column of light so each echo can be spotted from across the island.
+    const beam = new T.Mesh(
+      new T.CylinderGeometry(0.55, 1.1, 16, 20, 1, true),
+      new T.MeshBasicMaterial({ color: e.color, transparent: true, opacity: 0.2, depthWrite: false, side: T.DoubleSide }),
+    );
+    beam.position.y = 8;
+    g.add(beam);
+    const tag = label(e.name + " · E", "#fffaf0");
+    tag.position.y = 3.4;
+    tag.scale.set(5.4, 0.85, 1);
+    g.add(tag);
+    obstacle(e.x, e.z, 0.6);
+    return { e, g, fig, ghost, tag, halo, beam };
+  });
+  const heardEchoes = () => journey.lore.echoes;
+  function refreshEchoes() {
+    for (const v of echoViews) {
+      const heard = heardEchoes().includes(v.e.id);
+      v.g.visible = L.echoReady(v.e, heardEchoes());
+      v.ghost.opacity = heard ? 0.35 : 0.78;
+      v.halo.material.opacity = heard ? 0.2 : 0.7;
+      v.beam.visible = !heard;
+    }
+  }
+  function nearEcho() {
+    return echoViews.find((v) => v.g.visible && Math.hypot(v.e.x - player.position.x, v.e.z - player.position.z) < 3.2);
+  }
+  const SCALE = [523, 587, 659, 784, 880];
+  function listenEcho(v) {
+    const first = !heardEchoes().includes(v.e.id);
+    const page = L.pageById(v.e.page);
+    openDialog(v.e.name, "VOZ DA CANÇÃO DA AURORA · " + (first ? heardEchoes().length + 1 : heardEchoes().length) + " / 5", page.text);
+    SCALE.slice(v.e.id, v.e.id + 3).forEach((f, i) => setTimeout(() => tone(f, 0.5), i * 260));
+    if (first) {
+      heardEchoes().push(v.e.id);
+      newPageNote(unlockPage(v.e.page, true));
+      burst(v.e.x, v.e.z, v.e.color, 26, 1.6);
+      refreshEchoes();
+      updateObjective();
+      saveRequested = true;
+      if (heardEchoes().length === 4 && !heardEchoes().includes(4)) {
+        const p = document.createElement("p");
+        p.textContent = "Quatro vozes ouvidas. Longe, no santuário, uma quinta voz começa a cantar.";
+        $("dialogActions").append(p);
+      }
+    }
+    dialogButton("Ouvir em silêncio", closeDialog);
+  }
+  const interactV12 = interact;
+  interact = function () {
+    const v = nearEcho();
+    if (v && !npcs.some((n) => player.position.distanceTo(n.g.position) < 4.5)) listenEcho(v);
+    else interactV12();
+  };
+  const updateExpansionV12 = updateExpansion;
+  updateExpansion = function (dt) {
+    updateExpansionV12(dt);
+    for (const n of npcs) n.loreMark.visible = !n.mark.visible && L.unreadFor(n.id, questStates, readPages()) > 0;
+    for (const v of echoViews) {
+      if (!v.g.visible) continue;
+      v.fig.position.y = 0.45 + Math.sin(time * 1.6 + v.e.id) * 0.12;
+      v.fig.rotation.y = Math.sin(time * 0.4 + v.e.id) * 0.5;
+    }
+    const v = nearEcho();
+    if (v && $("interactHint").hidden) {
+      $("interactHint").hidden = false;
+      $("interactHint").textContent = "E · Ouvir o " + v.e.name;
+    }
+  };
+  const progressV12 = questProgress;
+  questProgress = function (id) {
+    return id === "song" ? heardEchoes().length : progressV12(id);
+  };
+  const objectiveTargetV12 = objectiveTarget;
+  objectiveTarget = function (id) {
+    if (id === "song" && questProgress(id) < QUESTS[id].goal) {
+      const v = echoViews
+        .filter((v) => !heardEchoes().includes(v.e.id) && L.echoReady(v.e, heardEchoes()))
+        .sort((a, b) => Math.hypot(a.e.x - player.position.x, a.e.z - player.position.z) - Math.hypot(b.e.x - player.position.x, b.e.z - player.position.z))[0];
+      if (v) return new T.Vector3(v.e.x, 0, v.e.z);
+    }
+    return objectiveTargetV12(id);
+  };
+  // Chronicles of the valley: every page heard so far, with hints for the missing ones.
+  function openChronicles() {
+    const read = readPages();
+    openDialog(
+      "Crônicas do vale",
+      read.length + " / " + L.pages.length + " PÁGINAS",
+      "Histórias ouvidas pelo reino. Converse com os habitantes (… sobre a cabeça) e procure os cinco ecos para completar o livro.",
+    );
+    for (const p of L.pages) {
+      const row = document.createElement("article");
+      row.className = "chronicle" + (read.includes(p.id) ? "" : " locked");
+      const h = document.createElement("h3"),
+        t = document.createElement(read.includes(p.id) ? "p" : "small");
+      h.textContent = read.includes(p.id) ? p.title : "Página perdida";
+      t.textContent = read.includes(p.id) ? p.text : "Onde procurar: " + p.hint;
+      row.append(h, t);
+      $("dialogActions").append(row);
+    }
+    dialogButton("Voltar ao diário", openJournal);
+  }
+  const journalV12 = openJournal;
+  openJournal = function () {
+    journalV12();
+    const b = document.createElement("button");
+    b.textContent = "C · Crônicas do vale · " + readPages().length + " / " + L.pages.length;
+    b.onclick = openChronicles;
+    $("dialogActions").prepend(b);
+  };
+  window.addEventListener("keydown", (ev) => {
+    if (ev.key.toLowerCase() !== "c" || !started || menuMode !== "playing" || inventoryOpen || atlasOpen) return;
+    if (document.getElementById("epilogue")) return;
+    if (dialogOpen && $("dialogTitle").textContent === "Crônicas do vale") closeDialog();
+    else openChronicles();
+  });
+  // Prologue: shown once per character, short enough to read in a breath.
+  function showPrologue() {
+    if (document.getElementById("epilogue")) return;
+    const el = document.createElement("div");
+    el.id = "epilogue";
+    el.className = "prologue";
+    el.innerHTML =
+      '<div class="epiCard"><small>VALE DE JADE · PRÓLOGO</small><h2>Além das nuvens</h2>' +
+      "<p>Há mil anos, uma sombra cobriu o sol e tudo o que ela tocava se esquecia de si. Para salvar seu povo, a Imperatriz Shen e quatro sábios cantaram ao Coração de Jade, e o vale inteiro subiu acima das nuvens.</p>" +
+      "<p>Agora uma névoa sobe pelas pontes. Quem a respira esquece. E você acaba de acordar no Santuário da Aurora, sem lembrar como chegou.</p>" +
+      '<p class="epiNote">Mestre Yun espera por você junto ao templo. Ele diz que o vento não traz ninguém por acaso.</p>' +
+      "<button>Começar a jornada →</button></div>";
+    document.body.append(el);
+    running = false;
+    keysClear();
+    const done = () => {
+      el.remove();
+      journey.lore.prologue = true;
+      unlockPage("prologo", true);
+      saveRequested = true;
+      if (started && menuMode === "playing" && !dialogOpen) running = true;
+      clock.getDelta();
+    };
+    el.querySelector("button").onclick = done;
+    el.querySelector("button").focus();
+  }
+  const loadAdventureV12 = loadAdventure;
+  loadAdventure = function (st) {
+    loadAdventureV12(st);
+    refreshEchoes();
+    if (!journey.lore.prologue) setTimeout(showPrologue, 400);
+  };
+  refreshEchoes();
   // Read-only diagnostics for smoke checks and future iteration.
   window.valeDeJade = {
     getState: () => ({

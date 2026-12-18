@@ -1,9 +1,22 @@
 # Vale de Jade — Além das nuvens
 
 Protótipo 3D solo de fantasia oriental, desenvolvido em JavaScript e Three.js.
-**Versão 1.1:** visual totalmente refeito, a nova Cidade de Jade e três missões novas.
+**Versão 1.2:** história completa do reino, contada por habitantes em conversas curtas e opcionais.
 
 ![Santuário da Aurora](previa.png)
+
+## Novidades da 1.2: a história do vale
+
+A história completa está em [LORE.md](LORE.md). No jogo, ela aparece assim:
+
+- **Prólogo curto** na primeira entrada de cada personagem.
+- **Perguntas opcionais** (botões ❝) em todos os habitantes, com respostas de duas ou três frases. A ✦ marca uma pergunta que revela uma página nova, e **…** sobre a cabeça indica que o habitante ainda tem história para contar.
+- **Falas que mudam** conforme a campanha avança.
+- **Quatro novos habitantes na capital:** Vó Shan (contadora de histórias), Irmão Qing (monge do pagode), Capitã Feng (piloto celeste) e Mi (criança curiosa).
+- **Os Cinco Ecos:** figuras de luz que cantam os versos da Canção da Aurora. Quatro ficam ao lado dos acampamentos do norte, e a última aparece no santuário depois das outras. Eles fazem parte da missão nova **A Canção da Aurora** (Irmão Qing).
+- **Crônicas do vale** (tecla **C** ou pelo diário): 19 páginas, com dicas de onde achar as que faltam.
+
+![Conversa com Vó Shan](historias.png)
 
 ## Novidades da 1.1
 
@@ -246,6 +259,7 @@ retornar ao santuário.
 | M | Mapa completo |
 | E | Conversar / coletar memória próxima |
 | J | Diário de missões |
+| C | Crônicas do vale |
 | V / roda | Alternar câmera / ajustar distância |
 | Botão direito + arrastar | Girar câmera |
 | H / Esc | Pausar; Esc fecha a janela atual |
@@ -289,6 +303,7 @@ A versão 0.6 também foi verificada com aceites e entregas da campanha, três f
 - `systems.js`: catálogo de itens e geração determinística do mundo.
 - `storage.js`: validação, três personagens e cópia de recuperação.
 - `campaign.js` / `campaign.test.cjs`: campanha, validação e regras da forja.
+- `lore.js` / `lore.test.cjs`: história, páginas das Crônicas, perguntas, falas e ecos.
 - `systems.test.cjs`: testes das regras e da compatibilidade.
 - `vendor/`: Three.js 0.160.0 e licença MIT para funcionamento offline.
 
@@ -297,7 +312,7 @@ original; nenhum arquivo, personagem ou código de Zu Online foi utilizado.
 
 ## Verificação das regras
 
-Com Node.js: `node systems.test.cjs`, `node campaign.test.cjs` e `node economy.test.cjs`.
+Com Node.js: `node systems.test.cjs`, `node campaign.test.cjs`, `node economy.test.cjs` e `node lore.test.cjs`.
 Os testes da economia cobrem limites, conservação de recursos, estoque compartilhado,
 recompensas únicas por renovação e cancelamento quando o armazenamento falha.
 

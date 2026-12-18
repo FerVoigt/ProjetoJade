@@ -1,7 +1,13 @@
-VALE DE JADE — ALÉM DAS NUVENS | VERSÃO 1.1
+VALE DE JADE — ALÉM DAS NUVENS | VERSÃO 1.2
 
 Extraia o ZIP inteiro e abra index.html no Chrome ou Edge.
 Não é necessário instalar nada ou conectar à internet.
+
+NOVIDADES 1.2
+História completa do reino (veja LORE.md), contada em conversas curtas e opcionais.
+Prólogo, falas que mudam com a campanha e Crônicas do vale (tecla C, 19 páginas).
+Novos habitantes na capital: Vó Shan, Irmão Qing, Capitã Feng e Mi.
+Missão A Canção da Aurora: encontre os Cinco Ecos espalhados pelo reino.
 
 NOVIDADES 1.1
 Visual refeito: personagens com rosto, cabelo e figurino por classe;

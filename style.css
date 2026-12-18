@@ -2221,3 +2221,46 @@ footer .controls {
     bottom: 296px;
   }
 }
+/* v1.2: lore topics, chronicles and prologue. */
+.loreTopics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+#dialogActions .loreTopics button {
+  margin-top: 0;
+  font-style: italic;
+  border-color: #8fc9d877;
+  background: #6fb2c41f;
+  color: #d9f1f6;
+}
+#dialogActions .loreTopics button:hover {
+  background: #6fb2c440;
+}
+#dialogActions .loreTopics button.read {
+  opacity: 0.62;
+}
+.loreNew {
+  display: inline-block;
+  margin-top: 10px;
+  color: #a9e3f0 !important;
+  font-style: italic;
+}
+#dialogActions article.chronicle {
+  margin-top: 14px;
+  padding-top: 12px;
+}
+#dialogActions article.chronicle h3 {
+  font-size: 17px;
+  margin-bottom: 6px;
+}
+#dialogActions article.chronicle p {
+  margin: 0;
+}
+#dialogActions article.chronicle.locked h3 {
+  color: #8f9c8f;
+}
+#epilogue.prologue .epiCard p {
+  margin-bottom: 12px;
+}
