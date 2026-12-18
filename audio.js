@@ -571,7 +571,11 @@
       applyVolumes();
     }
     const zone = THEMES[o.zone] ? o.zone : state.zone;
-    if (zone !== state.zone && zone !== pendingZone) {
+    if (zone === state.zone && pendingZone) {
+      // Stepped back before the swap: keep the current theme and bring it back up.
+      pendingZone = null;
+      musicBus.gain.setTargetAtTime(musicLevel() * (state.paused ? 0.45 : 1), ctx.currentTime, 0.4);
+    } else if (zone !== state.zone && zone !== pendingZone) {
       pendingZone = zone;
       swapAt = ctx.currentTime + 1.2;
       musicBus.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.4);
@@ -582,7 +586,15 @@
     save();
     if (key === "enabled" && value) unlock();
     applyVolumes();
+    // Sound off: stop processing entirely once the fade has finished.
+    if (key === "enabled" && !value && ctx) setTimeout(() => !settings.enabled && ctx.state === "running" && ctx.suspend(), 300);
   }
+  if (typeof document !== "undefined")
+    document.addEventListener("visibilitychange", () => {
+      if (!ctx) return;
+      if (document.hidden) ctx.suspend();
+      else if (settings.enabled) ctx.resume();
+    });
   const api = {
     THEMES,
     settings,

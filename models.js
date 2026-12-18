@@ -26,6 +26,7 @@
         );
       };
       m.customProgramCacheKey = () => "outline" + key;
+      m.userData.shared = true;
       outlineMats.set(key, m);
       return m;
     }
@@ -34,7 +35,11 @@
     }
     const glowMats = new Map();
     function glowMaterial() {
-      if (!glowMats.has("v")) glowMats.set("v", new T.MeshBasicMaterial({ vertexColors: true, fog: true }));
+      if (!glowMats.has("v")) {
+        const m = new T.MeshBasicMaterial({ vertexColors: true, fog: true });
+        m.userData.shared = true;
+        glowMats.set("v", m);
+      }
       return glowMats.get("v");
     }
     const tmpColor = new T.Color(),

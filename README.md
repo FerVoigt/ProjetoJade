@@ -1,18 +1,34 @@
 # Vale de Jade — Além das nuvens
 
 Protótipo 3D solo de fantasia oriental, desenvolvido em JavaScript e Three.js.
-**Versão 1.4:** chefe final no Altar do Eclipse, música e efeitos sonoros gerados em tempo real (1.3) e a história completa do reino (1.2).
+**Versão 1.5:** revisão completa de combate, missões, interface, mundo e desempenho. Inclui o chefe final no Altar do Eclipse (1.4), música e efeitos sonoros gerados em tempo real (1.3) e a história completa do reino (1.2).
 
 ![Santuário da Aurora](previa.png)
+
+## Novidades da 1.5: revisão completa
+
+Cinco frentes de teste (combate, missões e saves, interface, desempenho, mundo e economia) percorreram o jogo inteiro. Esta versão corrige o que elas encontraram.
+
+- **Chefe final mais justo:** a luta agora usa o mesmo relógio do resto do jogo, então em computadores lentos os ataques não ficam mais rápidos que o jogador. O cão do Invocador e as habilidades em área acertam o chefe pela borda do manto. A esquiva não atravessa mais o Eclipse Total, e o elixir pelo inventário respeita a mesma espera da tecla R. O chefe tem 15 000 de vida e o Eclipse Total chega mais cedo, para que todos o vejam. Os avisos no chão ficaram dourados, mais grossos e se fecham até o golpe, o que também ajuda quem tem daltonismo.
+- **O chefe não acorda antes da hora:** morrer ou sair da prova não desperta mais o Esquecimento escondido. Antes da missão final ele não pode ser selecionado, não bloqueia viagens e o centro do altar fica livre para andar.
+- **Guia na ordem da história:** a luz dourada e a seta seguem a campanha desde a primeira conversa com Mestre Yun, apontam espíritos, cristais e o colosso das ruínas, e depois de Sora levam de volta a Yun. O painel de missão mostra o próximo passo em vez de "jornada concluída", e os contadores do diário se atualizam sozinhos.
+- **Clique para andar com rota:** o personagem contorna lagos, casas e árvores. Clicar num habitante leva até ele e abre a conversa.
+- **Tela de toque e só mouse:** toque para andar, arraste para girar a câmera, pince para aproximar. A dica de interação e o minimapa são clicáveis. Em celular a interface fica mais leve.
+- **Interface:** controles completos no menu de pausa (H). Os avisos não se repetem no rodapé, que agora mostra dicas. Em telas baixas a coluna lateral não invade a barra de ações. A barra do chefe não se sobrepõe ao nome da região. Maior contraste, foco visível, barras acessíveis por leitor de tela e respeito a "reduzir movimento". As teclas não vazam por baixo do prólogo nem dos campos de texto, e Shift + número não trava mais o ataque.
+- **Mundo:** a ponte do lago do santuário vai de margem a margem. A muralha e a fonte da capital não deixam a câmera atravessar. O mapa (M) mostra o Altar do Eclipse e a Ponte de Cristal, que vira destino de viagem após a missão de Sora. O altar ganhou braseiros e fica menos escuro à noite. As tochas da ponte da capital voltaram.
+- **Desempenho:** árvores e bambuzais desenhados em uma peça só, objetos pequenos sem sombra, materiais compartilhados que não são mais descartados por engano, rótulos mais leves e salvamento sem gravar a cada golpe. Nova opção **Gráficos: Alta / Média / Leve** no menu de pausa. O som para de processar quando desligado ou com a aba escondida.
+- **Pequenas correções:** itens acima de 999 viram moedas em vez de sumir. A prova dos ecos muda o saque a cada vitória. Os versos dos ecos mantêm o ritual do Invocador. Personagens antigos não veem o prólogo de novo. Quem recarrega dentro do altar volta ao início da ponte. As vagas mostram missões e crônicas. Os backups trazem a data no nome. Vários textos foram corrigidos.
+
+![Controles e ajustes no menu de pausa](revisao-1-5.png)
 
 ## Novidades da 1.4: o chefe final
 
 A campanha agora termina numa luta única contra o **Esquecimento**, a sombra que os colossos seguravam sob as nuvens.
 
 - **Como chegar:** depois de derrotar um colosso (missão de Sora), volte ao Mestre Yun. Ele entrega a missão final, **A sombra sob as nuvens**. Uma **Ponte de Cristal** ao norte das Terras do Eclipse leva ao **Altar do Eclipse**, uma arena flutuante com cinco pilares.
-- **Fase 1:** o chefe ataca com garras (círculo vermelho), chuva de sombras (vários círculos) e ondas que se espalham pela arena. Cada onda tem uma abertura: passe por ela ou use a esquiva (Q). Com 80% de vida, ele chama dois ecos esquecidos.
+- **Fase 1:** o chefe ataca com garras (círculo dourado), chuva de sombras (vários círculos) e ondas que se espalham pela arena. Cada onda tem uma abertura: passe por ela ou use a esquiva (Q). Com 80% de vida, ele chama dois ecos esquecidos.
 - **Fase 2, o escudo:** com 60% de vida, ele fica imune. Acenda os cinco pilares com E para quebrar o escudo. Os pilares dos ecos que você já ouviu na missão A Canção da Aurora acendem sozinhos, então a história ajuda na luta.
-- **Fase 3, o eclipse:** com o escudo quebrado, ele fica atordoado e recebe 50% a mais de dano. Depois os ataques aceleram, e com 35% de vida vem o **Eclipse Total**: só o círculo de luz de um pilar aceso protege.
+- **Fase 3, o eclipse:** com o escudo quebrado, ele fica atordoado e recebe 50% a mais de dano. Depois os ataques aceleram, e com 40% de vida vem o **Eclipse Total**: só o círculo de luz de um pilar aceso protege.
 - **Regras da luta:** a barra do chefe no topo mostra a fase, a vida e o escudo, e a luta tem música própria. Sair da arena ou cair reinicia a luta, e dá para enfrentá-lo de novo depois de vencer.
 - **Recompensa:** vencer libera a página "O Esquecimento" nas Crônicas. Ao entregar a missão a Yun, aparecem o epílogo e a conversa final.
 
