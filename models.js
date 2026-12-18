@@ -395,9 +395,25 @@
         c.box(0.55, 0.06, 0.22, "#d2ad62", 0, 2.28, 0.18, 0.2);
       });
       costume("summoner", (c) => {
-        c.sphere(0.35, "#3c2f55", 0, 2.22, -0.15, 1, 1.05, 0.95, 2);
-        c.cone(0.24, 0.45, "#3c2f55", 0, 2.45, -0.38, 6, -0.9);
-        c.box(0.55, 1.2, 0.05, "#2c2340", 0, 1.3, -0.34, 0.08);
+        c.sphere(0.35, "#5a4688", 0, 2.22, -0.15, 1, 1.05, 0.95, 2);
+        c.cone(0.24, 0.45, "#5a4688", 0, 2.45, -0.38, 6, -0.9);
+        c.lathe(
+          [
+            [0.0, 1.9],
+            [0.3, 1.85],
+            [0.42, 1.2],
+            [0.5, 0.5],
+          ],
+          "#6a54a0",
+          0,
+          0,
+          -0.07,
+          12,
+          1,
+          1,
+          0.95,
+        );
+        c.torus(0.22, 0.04, "#d7b775", 0, 1.86, 0.02, Math.PI / 2 - 0.2);
         for (const side of [-1, 1]) c.sphere(0.05, "#c792ff", side * 0.38, 2.3, 0.2, 1, 1, 1, 1, "glow");
       });
       root.userData = { arms, sword, robe: robeParts.mesh, robeMat, staff, staffOrb, spearTip, classParts, rig, style: s };
@@ -591,7 +607,7 @@
       const tail = group(rig, 0, 1.05, -0.8);
       const tk = new Kit();
       tk.sphere(0.2, fur, 0, 0.12, -0.35, 0.8, 0.8, 1.8, 2, "lit", 0.7);
-      tk.sphere(0.12, light, 0, -0.08, -0.72, 0.8, 0.8, 1.2, 2, "lit", 0.9);
+      tk.sphere(0.14, light, 0, 0.06, -0.52, 0.85, 0.85, 1.25, 2, "lit", 0.8);
       tk.build(tail, material, 0.022);
       return {
         rig,

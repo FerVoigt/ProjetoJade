@@ -1,7 +1,60 @@
 # Vale de Jade — Além das nuvens
 
 Protótipo 3D solo de fantasia oriental, desenvolvido em JavaScript e Three.js.
-**Versão 1.0:** campanha com final, guia de objetivo no mundo e interface reorganizada.
+**Versão 1.1:** visual totalmente refeito, a nova Cidade de Jade e três missões novas.
+
+![Santuário da Aurora](previa.png)
+
+## Novidades da 1.1
+
+### Visual refeito
+
+- **Personagens:** todos os humanos foram remodelados com rosto, olhos, sobrancelhas, cabelo, gola cruzada,
+  faixa na cintura, vestes em camadas e mangas largas. O estilo é cel-shading com contorno.
+- **Figurino por classe:** o Espadachim usa rabo de cavalo e faixa de jade; o Arcanista, chapéu estrelado
+  e cabelo longo; o Guardião solar, elmo, ombreiras e peitoral; o Invocador, capuz e capa.
+- **Habitantes distintos:** cada NPC tem silhueta própria (chapéu de palha, barba, coque, capuz, avental,
+  tom de pele).
+- **Raposa:** a companheira foi refeita, com patas e cauda animadas.
+- **Inimigos:** espíritos com chifres e olhos brilhantes; lobos com crina e focinho; aranhas com oito patas
+  articuladas; sentinelas encapuzadas com núcleo de cristal e anéis orbitando; golens de pedra com runas
+  acesas e colossos cobertos de cristais. Todos têm animação de andar ou flutuar. Na fronteira, as
+  criaturas ganham a cor do bioma em que vivem.
+- **Invocações:** o cão sombrio, o espectro e o bruto abissal usam os mesmos modelos em versão sombria.
+- **Fronteira:** cada bioma tem vegetação própria. O Bosque Esmeralda tem pinheiros em camadas; o Deserto
+  de Âmbar, pilares de arenito e cactos; os Jardins da Geada, pinheiros nevados; as Terras do Eclipse,
+  árvores retorcidas e cristais luminosos. O chão também ganhou textura.
+- **Céu:** um mar de nuvens se move sob as ilhas flutuantes e escurece à noite.
+- **Câmera:** a distância inicial ficou mais próxima para personagens novos. Saves antigos mantêm a câmera.
+
+![Personagens e habitantes](personagens.png)
+![Criaturas da fronteira](criaturas.png)
+![Terras do Eclipse](fronteira-biomas.png)
+
+### Cidade de Jade
+
+Ao sul do santuário, atravesse o portão vermelho e siga pela **Ponte da Capital**. A cidade é uma ilha
+murada e segura, sem inimigos.
+
+- Portão com guardas, muralha com oito torres e o **Pagode da Aurora**, com cinco andares.
+- Praça com fonte de jade, mercado com seis barracas, jardim com lago e cerejeiras.
+- Dezenas de casas com telhados curvos, janelas acesas e lanternas penduradas sobre a avenida.
+- Cidadãos caminham pelas ruas, param e desviam do jogador.
+- Um barco voador fica atracado ao lado da muralha leste.
+- À noite, as tochas da cidade se acendem junto com as do resto do mundo.
+- **M** permite viajar direto para a cidade. O minimapa e o mapa completo mostram a capital.
+
+| Habitante | Missão |
+| --- | --- |
+| Lian, governadora | **O festival das lanternas:** acenda as cinco lanternas do festival pelas ruas. |
+| Kai, antiquário | **Relíquias do velho reino:** recupere as três relíquias douradas escondidas no santuário, na floresta e nas ruínas. Liberada após as lanternas. |
+| Capitão Wei | **Patrulha das pontes:** derrote doze criaturas da fronteira. Liberada após as relíquias. Vitórias anteriores contam. |
+
+As lanternas e relíquias encontradas ficam salvas por personagem. O farol dourado e a seta na borda da
+tela apontam para o próximo objetivo.
+
+![Cidade de Jade](cidade-de-jade.png)
+![Cidade de Jade à noite](cidade-noite.png)
 
 ## Novidades da 1.0
 
@@ -91,9 +144,9 @@ Tao e os comerciantes dos acampamentos negociam elixires, materiais e equipament
 
 ## Mundo e progressão
 
-O santuário, a floresta de bambu e as ruínas da versão anterior continuam presentes.
+O santuário, a floresta de bambu e as ruínas continuam presentes, e a Cidade de Jade fica ao sul do santuário.
 Ao norte, **12 áreas procedurais** formam uma fronteira de quatro faixas conectadas
-por pontes, totalizando **15 regiões** e aproximadamente 200 × 370 unidades de extensão.
+por pontes, totalizando **15 regiões** (16 com a capital) e aproximadamente 200 × 370 unidades de extensão.
 
 - Bosque Esmeralda, Deserto de Âmbar, Jardins da Geada e Terras do Eclipse.
 - Cada personagem tem uma semente própria; a mesma jornada mantém seu mapa ao recarregar.
@@ -147,7 +200,7 @@ limite de três aliados. O estado das invocações também fica salvo.
 
 ## Campanha Além das nuvens
 
-Sete novos habitantes se juntam aos três anteriores. A campanha acrescenta cinco missões conectadas, totalizando nove missões.
+Sete novos habitantes se juntam aos três anteriores. A campanha acrescenta cinco missões conectadas; com as três missões da Cidade de Jade, o jogo tem doze missões.
 
 | Habitante | Local / atividade |
 | --- | --- |
@@ -231,7 +284,8 @@ A versão 0.6 também foi verificada com aceites e entregas da campanha, três f
 ## Estrutura e limites
 
 - `index.html` / `style.css`: interface e apresentação.
-- `game.js`: cena, combate, interface, missões e companheiros.
+- `models.js`: modelos procedurais de personagens, criaturas e cenário (cel-shading, contorno e peças mescladas).
+- `game.js`: cena, combate, interface, missões, Cidade de Jade e companheiros.
 - `systems.js`: catálogo de itens e geração determinística do mundo.
 - `storage.js`: validação, três personagens e cópia de recuperação.
 - `campaign.js` / `campaign.test.cjs`: campanha, validação e regras da forja.

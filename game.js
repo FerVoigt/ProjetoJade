@@ -4981,6 +4981,11 @@
       pu.legs[1].position.set(0, Math.max(0, -Math.sin(t * f)) * 0.08, -Math.sin(t * f) * 0.1);
       pu.tail.rotation.y = Math.sin(t * (petMoving ? 10 : 2.5)) * 0.45;
     }
+    // Name tags fade out when the camera is right on top of an inhabitant.
+    for (const n of npcs) {
+      const d = camera.position.distanceTo(n.g.position);
+      for (const c of n.g.children) if (c.isSprite && c !== n.mark) c.visible = d > 7 && d < 70;
+    }
     for (const h of [player, ...npcs.map((n) => n.g)]) {
       const rig = h.userData.rig;
       if (!rig) continue;
