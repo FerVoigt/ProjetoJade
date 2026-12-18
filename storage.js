@@ -72,7 +72,7 @@
         cooldowns: [0, 1, 2].map((i) => number(s.cooldowns?.[i], 0, 15, 0)),
         shieldTime: number(s.shieldTime, 0, 5, 0),
         enemies,
-        camDistance: number(s.camDistance, 4, 44, 30),
+        camDistance: number(s.camDistance, 4, 44, 24),
         camYaw: number(s.camYaw, -1e8, 1e8, 0.48),
         camPitch: number(s.camPitch, 0.06, 1.25, 0.6),
       },

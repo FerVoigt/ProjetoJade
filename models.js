@@ -324,7 +324,7 @@
         const hk = new Kit();
         hk.torus(0.16, 0.025, s.trim, 0, -0.58, 0, Math.PI / 2);
         hk.sphere(0.085, s.skin, 0, -0.66, 0.02, 1, 1.1, 1, 1);
-        hk.build(arm, toon(), 0.018);
+        hk.build(arm, toon(), 0);
         arms.push(arm);
       }
       // Feet animate under the hem.

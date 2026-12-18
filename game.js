@@ -259,6 +259,7 @@
     lantern(3.8, z);
   }
   // Ground detail and distant floating mountains.
+  const grassTufts = [];
   for (let i = 0; i < 210; i++) {
     let x = between(-33, 33),
       z = between(-33, 33);
@@ -269,11 +270,22 @@
       (x + 13) ** 2 / 60 + (z - 3) ** 2 / 30 < 1
     )
       continue;
-    for (let j = 0; j < 3; j++) {
-      const g = mesh(new T.ConeGeometry(0.13, 0.5, 3), i % 8 === 0 ? "#e1c9b0" : "#79966e", x + j * 0.15, 0.2, z);
-      g.rotation.z = between(-0.3, 0.3);
-    }
+    for (let j = 0; j < 3; j++) grassTufts.push([x + j * 0.15, z, between(-0.3, 0.3), i % 8 === 0]);
     if (i % 12 === 0) ball(between(0.6, 1.2), "#93a89a", x, 0.25, z, scene, 0.65);
+  }
+  // Sanctuary grass as two instanced meshes instead of hundreds of separate cones.
+  for (const blossom of [false, true]) {
+    const list = grassTufts.filter((t) => t[3] === blossom),
+      inst = new T.InstancedMesh(new T.ConeGeometry(0.13, 0.5, 3), mat(blossom ? "#e1c9b0" : "#79966e"), list.length),
+      d = new T.Object3D();
+    list.forEach(([x, z, rz], i) => {
+      d.position.set(x, 0.2, z);
+      d.rotation.set(0, 0, rz);
+      d.updateMatrix();
+      inst.setMatrixAt(i, d.matrix);
+    });
+    inst.receiveShadow = true;
+    scene.add(inst);
   }
   for (let i = 0; i < 23; i++) {
     let a = (i / 23) * 6.28,
@@ -520,7 +532,7 @@
   }
   function cycleCamera() {
     const mode = (camMode + 1) % 3;
-    setDistance([30, 15, 5.5][mode]);
+    setDistance([24, 14, 5.5][mode]);
   }
   $("cameraBtn").onclick = cycleCamera;
   $("cameraRange").oninput = (e) => setDistance(Number(e.target.value));
@@ -4549,7 +4561,7 @@
   }
   // Festival lanterns for the city quest; lit state lives in journey.cityLanterns.
   const festivalLanterns = [
-    [0, -7.8],
+    [-2.6, -7.8],
     [-3.4, -23],
     [8.5, 8],
     [-17.5, 2],
@@ -4621,7 +4633,7 @@
     for (const r of relicSpots) r.g.visible = !found.includes(r.id) && questStates.relics === "active";
   }
   // City inhabitants.
-  addNPC("lian", "Lian", "Governadora", 3.5, CITY.z - 9.5, "#b8434a", {
+  addNPC("lian", "Lian", "Governadora", 5, CITY.z - 10, "#b8434a", {
     hairStyle: "long",
     hair: "#1f1a1d",
     hat: "band",
@@ -4888,6 +4900,58 @@
     b.onclick = () => travelTo(CITY.x, CITY.z - 18);
     if (header) wrap.insertBefore(b, header.nextSibling);
   };
+  // v1.1: a drifting sea of clouds below the floating islands.
+  const cloudSea = [];
+  {
+    const c = document.createElement("canvas");
+    c.width = c.height = 512;
+    const g = c.getContext("2d"),
+      rr = S.random(9031);
+    for (let i = 0; i < 260; i++) {
+      const x = rr() * 512,
+        y = rr() * 512,
+        r = 18 + rr() * 60;
+      for (const [ox, oy] of [
+        [0, 0],
+        [512, 0],
+        [-512, 0],
+        [0, 512],
+        [0, -512],
+      ]) {
+        const grad = g.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, r);
+        grad.addColorStop(0, "rgba(255,255,255,0.55)");
+        grad.addColorStop(1, "rgba(255,255,255,0)");
+        g.fillStyle = grad;
+        g.fillRect(x + ox - r, y + oy - r, r * 2, r * 2);
+      }
+    }
+    for (const [y, rep, op] of [
+      [-24, 6, 0.85],
+      [-15, 4, 0.45],
+    ]) {
+      const tex = new T.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = T.RepeatWrapping;
+      tex.repeat.set(rep, rep);
+      const m = new T.Mesh(
+        new T.PlaneGeometry(1400, 1400),
+        new T.MeshBasicMaterial({ map: tex, transparent: true, opacity: op, depthWrite: false, color: "#fffaf0" }),
+      );
+      m.rotation.x = -Math.PI / 2;
+      m.position.set(0, y, -110);
+      m.renderOrder = -1;
+      scene.add(m);
+      cloudSea.push(m);
+    }
+  }
+  (function cloudLoop() {
+    requestAnimationFrame(cloudLoop);
+    cloudSea.forEach((m, i) => {
+      m.material.map.offset.x = time * (0.0016 + i * 0.0012);
+      m.material.map.offset.y = time * 0.0007;
+      const night = environment.cycle.night || 0;
+      m.material.color.setRGB(1 - night * 0.55, 0.98 - night * 0.5, 0.94 - night * 0.35);
+    });
+  })();
   // v1.1: model animation, distance culling and biome-tinted creatures.
   const lastPos = new WeakMap();
   function wasMoving(obj) {
