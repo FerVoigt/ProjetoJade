@@ -32,8 +32,10 @@
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 110 });
-  sun.shadow.bias = -0.001;
+  sun.shadow.bias = -0.0006;
+  sun.shadow.normalBias = 0.045;
   scene.add(sun);
+  const M = JadeModels.create(T);
   const mats = new Map();
   function mat(c) {
     if (!mats.has(c)) mats.set(c, new T.MeshStandardMaterial({ color: c, roughness: 0.82, metalness: 0.02 }));
@@ -354,51 +356,10 @@
     }
     cyl(0.02, 0.025, 0.3, "#496e48", 0, 0.15, 0, flower, 5);
   }
-  // Character: robe, belt, hair, articulated sleeves, long spirit sword.
-  function human() {
-    const p = new T.Group();
+  // Character models live in models.js (cel-shaded, merged parts, per-class costumes).
+  function human(style) {
+    const p = M.human(style);
     scene.add(p);
-    cyl(0.32, 0.62, 1.1, "#e6e7ce", 0, 0.8, 0, p, 12);
-    const robe = cyl(0.38, 0.32, 0.6, "#397f83", 0, 1.65, 0, p, 12);
-    box(0.73, 0.12, 0.47, "#c5a566", 0, 1.31, 0, p);
-    box(0.18, 0.87, 0.08, "#4b9594", 0, 0.83, 0.51, p);
-    ball(0.28, "#ecd3b3", 0, 2.12, 0, p, 1.1);
-    ball(0.3, "#31464b", 0, 2.25, -0.05, p, 0.7);
-    ball(0.16, "#31464b", 0, 2.5, -0.12, p);
-    const tail = box(0.14, 0.75, 0.17, "#35494d", 0, 1.88, -0.28, p);
-    tail.rotation.x = -0.2;
-    const arms = [];
-    for (let s of [-1, 1]) {
-      const arm = new T.Group();
-      arm.position.set(s * 0.43, 1.72, 0);
-      p.add(arm);
-      cyl(0.16, 0.25, 0.7, "#dce2cb", 0, -0.24, 0, arm, 8);
-      ball(0.12, "#ecd3b3", 0, -0.62, 0, arm);
-      arms.push(arm);
-    }
-    const sword = new T.Group();
-    arms[1].add(sword);
-    sword.position.set(0, -0.64, 0.15);
-    box(0.08, 0.1, 1.55, "#d5f0df", 0, 0, 0.6, sword);
-    const tip = mesh(new T.ConeGeometry(0.095, 0.35, 4), "#e4ffff", 0, 0, 1.52, sword);
-    tip.rotation.x = Math.PI / 2;
-    box(0.45, 0.09, 0.12, "#d7b775", 0, 0, 0, sword);
-    for (let side of [-1, 1]) {
-      ball(0.035, "#273943", side * 0.1, 2.13, 0.258, p, 0.6);
-      box(0.19, 0.25, 0.34, "#3e5151", side * 0.23, 0.16, 0.1, p);
-      const shoulder = ball(0.19, "#d4c58a", side * 0.41, 1.8, 0, p, 0.55);
-    }
-    box(0.06, 0.59, 0.07, "#e4d6a1", 0, 1.65, 0.33, p);
-    const beltGem = ball(0.1, "#dcf8d6", 0, 1.32, 0.27, p);
-    const staff = new T.Group();
-    arms[1].add(staff);
-    staff.position.set(0, -0.52, 0.12);
-    cyl(0.045, 0.05, 2.5, "#7e6750", 0, 0.65, 0, staff, 8);
-    const staffOrb = ball(0.19, new T.MeshBasicMaterial({ color: "#b39aed" }), 0, 2, 0, staff);
-    const spearTip = mesh(new T.ConeGeometry(0.12, 0.55, 4), "#f6d79c", 0, 2, 0, staff);
-    const halo = mesh(new T.TorusGeometry(0.23, 0.028, 6, 20), "#dcc88b", 0, 1.95, 0, staff);
-    staff.visible = false;
-    p.userData = { arms, sword, robe, staff, staffOrb, spearTip };
     return p;
   }
   const player = human();
@@ -406,17 +367,8 @@
   player.rotation.y = Math.PI;
   const playerRing = ring(0.82, "#e0ce8d", 0, 8);
   function fox() {
-    const p = new T.Group();
+    const p = M.fox();
     scene.add(p);
-    const body = ball(0.38, "#efd6ae", 0, 0.52, 0, p, 0.8);
-    ball(0.27, "#f5e4c6", 0, 0.68, 0.35, p);
-    for (let s of [-1, 1]) {
-      const ear = mesh(new T.ConeGeometry(0.14, 0.4, 4), "#dba479", s * 0.16, 0.98, 0.3, p);
-      ball(0.04, "#344b48", s * 0.13, 0.73, 0.57, p);
-      box(0.09, 0.3, 0.1, "#b88865", s * 0.2, 0.2, 0.15, p);
-    }
-    const tail = ball(0.33, "#f3dfbb", 0, 0.7, -0.55, p, 1.6);
-    tail.rotation.x = -0.6;
     return p;
   }
   const pet = fox();
@@ -598,14 +550,7 @@
       b.querySelector("b").textContent = c.icons[i];
       b.title = `${i + 1} — ${c.skills[i]} | ${c.costs[i]} energia | ${c.cooldowns[i]}s recarga`;
     });
-    if (player.userData.customRobe) player.userData.robe.material.dispose();
-    player.userData.customRobe = true;
-    player.userData.robe.material = new T.MeshStandardMaterial({ color: c.color, roughness: 0.5 });
-    player.userData.sword.visible = classId === "sword";
-    player.userData.staff.visible = classId !== "sword";
-    player.userData.staffOrb.material.color.set(c.color);
-    player.userData.staffOrb.visible = classId === "mage" || classId === "summoner";
-    player.userData.spearTip.visible = classId === "guardian";
+    M.setClassLook(player, classId, c.color);
   }
   document.querySelectorAll("[data-class]").forEach(
     (b) =>
@@ -963,16 +908,7 @@
     const g = new T.Group();
     scene.add(g);
     g.position.set(x, 0, z);
-    const c = isBoss ? "#826679" : "#9697c0";
-    ball(0.64, c, 0, 1, 0, g, 1.18);
-    const head = ball(0.45, isBoss ? "#ae817f" : "#c6bfd6", 0, 1.65, 0, g);
-    for (let s of [-1, 1]) {
-      const horn = mesh(new T.ConeGeometry(0.14, 0.65, 5), "#dfc6aa", s * 0.34, 2.13, 0, g);
-      horn.rotation.z = -s * 0.4;
-      ball(0.085, new T.MeshBasicMaterial({ color: isBoss ? "#ffc375" : "#e6eea6" }), s * 0.18, 1.72, 0.39, g);
-      const arm = ball(0.24, c, s * 0.65, 1, 0, g, 1.7);
-      arm.rotation.z = s * 0.4;
-    }
+    const model = M.creatureFor(isBoss ? "spiritBoss" : "spirit", g);
     const aura = ring(isBoss ? 1.5 : 0.8, isBoss ? "#e9ab74" : "#a6a0d9", x, z);
     if (isBoss) g.scale.setScalar(1.65);
     const max = isBoss ? 280 : 64;
@@ -990,6 +926,7 @@
       hit: 0,
       atk: 1,
       alive: true,
+      model,
     };
     const tag = label(isBoss ? "Guardião da névoa" : "Espírito inquieto", isBoss ? "#ffdfac" : "#f2e8f5");
     tag.position.y = 2.6;
@@ -2123,12 +2060,24 @@
     g.add(tag);
     crystalNodes.push({ id: i, g, c, halo });
   }
-  function addNPC(id, name, title, x, z, color) {
-    const g = human();
+  // Each inhabitant gets a distinct silhouette: hair, hat, beard, apron, skin tone.
+  const NPC_STYLES = {
+    yun: { hairStyle: "bald", hair: "#d9d6cc", beard: "#e6e3da", hat: "band", skin: "#e8c29f", trim: "#e2c27a" },
+    lin: { hairStyle: "long", hair: "#3c5b3e", hat: "band", trim: "#a7d38c" },
+    mei: { hairStyle: "twin", hair: "#4d4168", hat: "scholar" },
+    aya: { hairStyle: "short", hair: "#7a4f38", hat: "straw", skin: "#e8c29f" },
+    tao: { hairStyle: "bun", hair: "#2a2622", hat: "straw", apron: "#7b5a3e", skin: "#d9ad86" },
+    bo: { hairStyle: "short", hair: "#2b2b2b", beard: "#3a312b", apron: "#5a4636", skin: "#c69472", scale: 1.08 },
+    ren: { hairStyle: "short", hair: "#563a2a", hat: "band", trim: "#6fae7c" },
+    noor: { hairStyle: "long", hair: "#cfe3ea", hat: "hood", skin: "#d9ad86" },
+    hana: { hairStyle: "bun", hair: "#2f2433", hat: "band", trim: "#e7a9d6" },
+    sora: { hairStyle: "long", hair: "#1f1b2a", hat: "helm", skin: "#e8c29f" },
+  };
+  function addNPC(id, name, title, x, z, color, style) {
+    const g = human({ robe: color, ...(NPC_STYLES[id] || {}), ...(style || {}) });
     g.position.set(x, 0, z);
     g.rotation.y = Math.PI * 0.2;
     g.userData.sword.visible = false;
-    g.userData.robe.material = mat(color);
     const tag = label(name + " · " + title, "#fff0be");
     tag.position.y = 3.15;
     tag.scale.x = 6;
@@ -2147,56 +2096,8 @@
       g = new T.Group();
     scene.add(g);
     g.position.set(x, 0, z);
-    const bodyMat = new T.MeshStandardMaterial({ color: t.color, roughness: 0.5, metalness: 0.12 });
-    const part = (r, px, py, pz, scale = 1) => {
-      const b = ball(r, bodyMat, px, py, pz, g, scale);
-      b.userData.flash = true;
-      return b;
-    };
-    if (type === "wolf") {
-      const body = part(0.6, 0, 0.75, 0, 0.75);
-      body.scale.z = 1.5;
-      part(0.38, 0, 1.05, 0.8);
-      for (const sx of [-1, 1]) {
-        mesh(new T.ConeGeometry(0.14, 0.45, 4), "#bdd8bc", sx * 0.22, 1.43, 0.75, g);
-        for (const z1 of [-0.5, 0.55]) box(0.16, 0.55, 0.2, bodyMat, sx * 0.35, 0.3, z1, g);
-      }
-      const tail = part(0.25, 0, 0.9, -1, 1.9);
-      tail.rotation.x = -0.8;
-    } else if (type === "spider") {
-      part(0.65, 0, 0.6, -0.25, 0.7);
-      part(0.38, 0, 0.5, 0.5);
-      for (const side of [-1, 1])
-        for (let j = 0; j < 4; j++) {
-          const leg = cyl(0.065, 0.09, 1.4, "#765d48", side * 0.85, 0.4, -0.75 + j * 0.42, g, 5);
-          leg.rotation.z = side * 1.05;
-        }
-    } else if (type === "wisp") {
-      part(0.5, 0, 1.5, 0);
-      for (let j = 0; j < 3; j++) {
-        const h = mesh(new T.TorusGeometry(0.7 + j * 0.13, 0.035, 5, 32), "#bed8f5", 0, 1.5, 0, g);
-        h.rotation.set(j, 1 + j, 0);
-      }
-      mesh(new T.ConeGeometry(0.35, 1, 5), t.color, 0, 0.65, 0, g).rotation.z = Math.PI;
-    } else {
-      part(0.85, 0, 1.4, 0, 1.15);
-      part(0.45, 0, 2.5, 0);
-      for (const side of [-1, 1]) {
-        part(0.4, side * 1, 1.4, 0, 1.6);
-        box(0.55, 0.85, 0.7, bodyMat, side * 0.5, 0.45, 0, g);
-        mesh(new T.ConeGeometry(0.3, 0.85, 5), "#c6e4e2", side * 0.7, 2.3, 0, g);
-      }
-      if (type === "colossus") g.scale.setScalar(1.4);
-    }
-    for (const side of [-1, 1])
-      ball(
-        0.07,
-        new T.MeshBasicMaterial({ color: "#fff0b0" }),
-        side * 0.17,
-        type === "wolf" ? 1.12 : type === "spider" ? 0.58 : type === "wisp" ? 1.6 : 2.56,
-        type === "wolf" ? 1.13 : type === "spider" ? 0.84 : type === "wisp" ? 0.43 : 0.4,
-        g,
-      );
+    const model = M.creatureFor(type, g);
+    if (type === "colossus") g.scale.setScalar(1.4);
     const tag = label(t.name, "#eef2ff");
     tag.position.y = type === "wolf" || type === "spider" ? 2 : 3.2;
     g.add(tag);
@@ -2221,6 +2122,7 @@
       hit: 0,
       atk: 1,
       alive: true,
+      model,
     };
     enemies.push(e);
     return e;
@@ -3032,47 +2934,8 @@
     const t = SUMMON_TYPES[kind],
       g = new T.Group();
     scene.add(g);
-    const m = new T.MeshStandardMaterial({
-      color: t.color,
-      emissive: "#331a50",
-      emissiveIntensity: 0.6,
-      roughness: 0.35,
-      metalness: 0.2,
-    });
-    if (kind === "hound") {
-      const body = ball(0.55, m, 0, 0.75, 0, g, 0.8);
-      body.scale.z = 1.5;
-      ball(0.35, m, 0, 1, 0.75, g);
-      for (const s of [-1, 1]) {
-        mesh(new T.ConeGeometry(0.15, 0.5, 4), "#b8a1ef", s * 0.23, 1.45, 0.7, g);
-        for (const z of [-0.5, 0.5]) box(0.15, 0.6, 0.17, m, s * 0.34, 0.3, z, g);
-      }
-    } else if (kind === "shade") {
-      ball(0.45, m, 0, 1.5, 0, g, 1.4);
-      const skirt = mesh(new T.ConeGeometry(0.6, 1.4, 7), m, 0, 0.7, 0, g);
-      skirt.rotation.z = Math.PI;
-      for (const side of [-1, 1]) {
-        const wing = mesh(new T.ConeGeometry(0.3, 1.6, 3), "#8570b3", side * 0.65, 1.4, 0, g);
-        wing.rotation.z = side * 1.2;
-      }
-    } else {
-      ball(0.72, m, 0, 1.3, 0, g, 1.25);
-      ball(0.42, m, 0, 2.25, 0, g);
-      for (const side of [-1, 1]) {
-        ball(0.32, m, side * 0.85, 1.3, 0, g, 1.6);
-        box(0.45, 0.7, 0.6, m, side * 0.4, 0.35, 0, g);
-        mesh(new T.ConeGeometry(0.15, 0.65, 5), "#c7a5f4", side * 0.36, 2.7, 0, g);
-      }
-    }
-    for (const side of [-1, 1])
-      ball(
-        0.07,
-        new T.MeshBasicMaterial({ color: "#dc9cff" }),
-        side * 0.15,
-        kind === "hound" ? 1.08 : kind === "shade" ? 1.65 : 2.3,
-        kind === "hound" ? 1.06 : 0.4,
-        g,
-      );
+    const model = M.creatureFor(kind, g);
+    g.userData.model = model;
     const idx = Object.keys(SUMMON_TYPES).indexOf(kind);
     g.position.copy(player.position).add(new T.Vector3((idx - 1) * 1.8, 0, 2));
     const tag = label(t.name + " · aliado", "#ceb6ff");
@@ -4158,6 +4021,54 @@
     if (id === "crown") {
       closeDialog();
       setTimeout(showEpilogue, 250);
+    }
+  };
+  // v1.1: model animation, distance culling and biome-tinted creatures.
+  const lastPos = new WeakMap();
+  function wasMoving(obj) {
+    let p = lastPos.get(obj);
+    if (!p) lastPos.set(obj, (p = obj.position.clone()));
+    const moved = p.distanceToSquared(obj.position) > 1e-6;
+    p.copy(obj.position);
+    return moved;
+  }
+  function animateModels() {
+    const t = time;
+    for (const e of enemies) {
+      if (!e.model) continue;
+      const d = distanceTo(e),
+        near = d < 95;
+      e.model.rig.visible = near;
+      if (e.tag) e.tag.visible = near && d < 42;
+      if (!near || !e.alive) continue;
+      e.model.anim(t + e.id * 0.37, running && wasMoving(e.g));
+    }
+    for (const n of summons) n.g.userData.model?.anim(t + n.kind.length, running && wasMoving(n.g));
+    const pu = pet.userData,
+      petMoving = running && wasMoving(pet);
+    if (pu.legs) {
+      const f = petMoving ? 13 : 0;
+      pu.legs[0].position.set(0, Math.max(0, Math.sin(t * f)) * 0.08, Math.sin(t * f) * 0.1);
+      pu.legs[1].position.set(0, Math.max(0, -Math.sin(t * f)) * 0.08, -Math.sin(t * f) * 0.1);
+      pu.tail.rotation.y = Math.sin(t * (petMoving ? 10 : 2.5)) * 0.45;
+    }
+    for (const h of [player, ...npcs.map((n) => n.g)]) {
+      const rig = h.userData.rig;
+      if (!rig) continue;
+      rig.scale.y = (h.userData.style?.scale || 1) * (1 + Math.sin(t * 2.2 + h.position.x) * 0.012);
+    }
+  }
+  (function modelLoop() {
+    requestAnimationFrame(modelLoop);
+    animateModels();
+  })();
+  const loadAdventureV10 = loadAdventure;
+  loadAdventure = function (st) {
+    loadAdventureV10(st);
+    for (const e of enemies) {
+      if (!e.procedural || !e.model?.body) continue;
+      const b = S.BIOMES[worldData.regions[e.region]?.biome];
+      if (b) e.model.body.material.color.set("#ffffff").lerp(new T.Color(b.rock), 0.38);
     }
   };
   // Read-only diagnostics for smoke checks and future iteration.
