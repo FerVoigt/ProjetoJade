@@ -335,6 +335,55 @@ const environment=JadeEnvironment({T,scene,sky,sun,ambient,player,glowTexture,le
 const loadDaylightBase=loadAdventure;loadAdventure=function(st){loadDaylightBase(st);environment.load(st,worldData);};
 
 applyClass();setDistance(30);camera.position.set(15,23,30);showRoster();hud();frame();window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+// v1.0: objective beacon in the world, edge compass, campaign epilogue and HUD polish.
+const guideBeacon=new T.Group();scene.add(guideBeacon);guideBeacon.visible=false;
+{const beamMat=new T.MeshBasicMaterial({color:'#ffe3a3',transparent:true,opacity:.14,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide});
+const beam=new T.Mesh(new T.CylinderGeometry(.42,.7,26,18,1,true),beamMat);beam.position.y=13;guideBeacon.add(beam);
+const core=new T.Mesh(new T.CylinderGeometry(.12,.18,26,10,1,true),new T.MeshBasicMaterial({color:'#ffe9b8',transparent:true,opacity:.22,depthWrite:false,blending:T.AdditiveBlending}));core.position.y=13;guideBeacon.add(core);
+const halo=ring(1.6,'#ffd98a',0,0,.06);scene.remove(halo);halo.position.set(0,.06,0);guideBeacon.add(halo);guideBeacon.userData.halo=halo;}
+const compass=document.createElement('div');compass.id='objectiveCompass';compass.hidden=true;compass.innerHTML='<b>➤</b><span></span>';document.body.append(compass);
+function guideTarget(){
+  if(trial)return null;
+  const id=currentExpedition();
+  if(id){const t=objectiveTarget(id);return t?{pos:t,label:QUESTS[id].title}:null;}
+  const next=Object.keys(JadeCampaign.quests).find(q=>questAvailable(q)&&questStates[q]!=='done');
+  const n=next&&npcs.find(n=>n.id===QUESTS[next].npc);
+  return n?{pos:n.g.position,label:'Falar com '+n.name}:null;
+}
+const guideV=new T.Vector3();let guideTick=0;
+function updateGuide(dt){
+  guideTick-=dt;const g=guideTick<=0?(guideTick=.25,guideBeacon.userData.target=started&&menuMode==='playing'?guideTarget():null):guideBeacon.userData.target;
+  const show=!!g&&started&&menuMode==='playing'&&!dialogOpen&&!inventoryOpen&&!atlasOpen;
+  const d=show?Math.hypot(g.pos.x-player.position.x,g.pos.z-player.position.z):0;
+  guideBeacon.visible=show&&d>3.5;
+  if(guideBeacon.visible){guideBeacon.position.set(g.pos.x,0,g.pos.z);const s=1+Math.sin(time*3)*.08;guideBeacon.userData.halo.scale.setScalar(s);guideBeacon.children[0].material.opacity=.08+Math.min(.12,d/300);}
+  if(!show||d<=3.5){compass.hidden=true;return;}
+  guideV.set(g.pos.x,1.5,g.pos.z).project(camera);
+  const behind=guideV.z>1,onScreen=!behind&&Math.abs(guideV.x)<.92&&Math.abs(guideV.y)<.88;
+  if(onScreen){compass.hidden=true;return;}
+  let x=guideV.x,y=guideV.y;if(behind){x=-x;y=-y;}
+  const a=Math.atan2(y,x),m=Math.max(Math.abs(Math.cos(a))/.86,Math.abs(Math.sin(a))/.74);
+  const px=(Math.cos(a)/m+1)*innerWidth/2,py=(1-Math.sin(a)/m)*innerHeight/2;
+  compass.hidden=false;compass.style.left=px+'px';compass.style.top=py+'px';
+  compass.firstChild.style.transform='rotate('+(-a)+'rad)';
+  compass.lastChild.textContent=g.label+' · '+Math.round(d)+' m';
+}
+(function guideLoop(){requestAnimationFrame(guideLoop);updateGuide(1/60);})();
+function showEpilogue(){
+  const el=document.createElement('div');el.id='epilogue';
+  
+  el.innerHTML='<div class="epiCard"><small>REINO DAS NUVENS · EPÍLOGO</small><h2>A névoa se dissipa</h2>'+
+  '<p>Com a última sombra derrotada, a luz volta a correr pelas pontes. Sora ergue a lâmina forjada com os ecos recuperados e o vale, pela primeira vez em séculos, amanhece sem medo.</p>'+
+  '<div class="epiStats"><div><b></b><span>Nível</span></div><div><b></b><span>Regiões descobertas</span></div><div><b></b><span>Baús abertos</span></div><div><b></b><span>Moedas de jade</span></div></div>'+
+  '<p class="epiNote">Campanha Além das nuvens concluída. O mundo continua aberto: explore os baús restantes, reforce sua arma com Bo, repita a prova dos ecos e enfrente os outros colossos.</p>'+
+  '<button>Continuar a jornada →</button></div>';
+  const st=el.querySelectorAll('.epiStats b');st[0].textContent=level;st[1].textContent=discovered.length+' / '+worldData.regions.length;st[2].textContent=(journey.chests||[]).length+' / 12';st[3].textContent=bag.coins;
+  document.body.append(el);running=false;keysClear();
+  el.querySelector('button').onclick=()=>{el.remove();if(started&&menuMode==='playing'&&!dialogOpen)running=true;clock.getDelta();};
+  el.querySelector('button').focus();tone(523,.4);setTimeout(()=>tone(659,.4),180);setTimeout(()=>tone(784,.7),360);
+}
+const rewardCampaignV6=rewardCampaign;
+rewardCampaign=function(id){rewardCampaignV6(id);if(id==='crown'){closeDialog();setTimeout(showEpilogue,250);}};
 // Read-only diagnostics for smoke checks and future iteration.
 window.valeDeJade={getState:()=>({daylight:environment.inspect(),economy:JSON.parse(JSON.stringify(JadeEconomy.current(characterStore.data.economy))),journey:JSON.parse(JSON.stringify(journey)),trial:trial?{wave:trial.wave,remaining:enemies.filter(e=>e.event&&e.alive).length}:null,dodgeCD,potionCD,combatTime,activities:activities.map(a=>({kind:a.kind,id:a.id,x:a.g.position.x,z:a.g.position.z,visible:a.g.visible})),inventory:JSON.parse(JSON.stringify(bag)),gearBonus:{...gearBonus},inventoryOpen,atlasOpen,worldSeed:worldData.seed,regions:worldData.regions.map(r=>({id:r.id,x:r.x,z:r.z,r:r.r,tier:r.tier,name:r.name})),discovered:[...discovered],summons:summons.map(n=>({kind:n.kind,hp:n.hp,max:n.max,life:n.life,x:n.g.position.x,z:n.g.position.z})),running,menuMode,activeSlot,selectedSlot,slots:characterStore.data.slots.map(s=>s?{name:s.name,classId:s.classId,level:s.state.level,xp:s.state.xp}:null),selectedEnemy:selected?.alive?{id:selected.id,hp:selected.hp,max:selected.max}:null,hp,mp,kills,level,xp,xpNeeded:nextXP(),classId,profileName,profileSaved,camDistance,camYaw,camPitch,shieldTime,cooldowns:[...cds],won,position:{x:player.position.x,z:player.position.z},enemies:enemies.filter(e=>e.alive&&!e.dormant).map(e=>({id:e.id,x:e.g.position.x,z:e.g.position.z,hp:e.hp,max:e.max,power:e.power,aggro:(e.aggro||10)*environment.cycle.aggro,speed:(e.speed||2)*environment.cycle.speed,attackRate:environment.cycle.attackRate,level:e.level,procedural:e.procedural,boss:e.boss,type:e.type,name:e.name,screen:(()=>{const v=e.g.position.clone();v.y+=1.2;v.project(camera);return {x:(v.x+1)*innerWidth/2,y:(1-v.y)*innerHeight/2};})()})),quests:{...questStates},crystals:[...collected],region:regionName(),npcs:npcs.map(n=>({id:n.id,name:n.name,x:n.g.position.x,z:n.g.position.z})),drawCalls:renderer.info.render.calls})};
 })();

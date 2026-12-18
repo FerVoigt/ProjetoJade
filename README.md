@@ -1,7 +1,14 @@
 # Vale de Jade — Além das nuvens
 
 Protótipo 3D solo de fantasia oriental, desenvolvido em JavaScript e Three.js.
-**Versão 0.8:** ciclo de dia e noite, tochas e agressividade noturna.
+**Versão 1.0:** campanha com final, guia de objetivo no mundo e interface reorganizada.
+
+## Novidades da 1.0
+
+- **Farol de objetivo:** uma coluna de luz dourada marca no cenário o próximo destino da missão acompanhada (ou o NPC que libera a próxima missão). Quando o destino está fora da tela, uma seta na borda mostra a direção e a distância.
+- **Epílogo:** ao entregar *A última sombra* para Sora, a campanha Além das nuvens termina com uma tela de encerramento e um resumo da jornada (nível, regiões, baús e moedas). O mundo continua aberto depois disso.
+- **Interface:** os avisos da parte de baixo da tela não se sobrepõem mais; a mensagem do momento, as ações rápidas (Q/R) e a barra de habilidades ficam empilhadas em uma coluna. O painel de câmera fica discreto até receber o mouse. Versão exibida atualizada para 1.0.
+- Saves das versões 0.2 a 0.8 continuam compatíveis.
 
 ## Jogar
 
