@@ -2284,3 +2284,47 @@ footer .controls {
   width: 120px;
   accent-color: #d8b86a;
 }
+/* v1.4: final boss bar. */
+#bossBar {
+  position: fixed;
+  top: 104px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(520px, 62vw);
+  z-index: 12;
+  text-align: center;
+  pointer-events: none;
+  color: #f1e4ff;
+  text-shadow: 0 2px 8px #0b0414;
+}
+#bossBar b {
+  font: 22px Georgia;
+  letter-spacing: 1px;
+}
+#bossBar small {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #cdb6f5;
+  margin: 2px 0 6px;
+}
+.bossTrack {
+  position: relative;
+  height: 12px;
+  border: 1px solid #b394ff99;
+  border-radius: 7px;
+  background: #1a1027cc;
+  overflow: hidden;
+}
+#bossFill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(90deg, #6b3fb5, #c08cff);
+  transition: width 0.2s;
+}
+#bossShield {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: repeating-linear-gradient(45deg, #e9dcff99 0 6px, #b394ff66 6px 12px);
+  transition: width 0.3s;
+}

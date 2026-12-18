@@ -4,7 +4,8 @@ const assert = require("node:assert/strict"),
   Storage = require("./storage.js");
 const ids = L.pages.map((p) => p.id);
 assert.equal(new Set(ids).size, ids.length, "page ids are unique");
-const sources = new Set(["prologo", ...L.echoes.map((e) => e.page)]);
+// The prologue and the final boss unlock their own pages; the rest come from topics and echoes.
+const sources = new Set(["prologo", "esquecimento", ...L.echoes.map((e) => e.page)]);
 for (const [npc, list] of Object.entries(L.topics))
   for (const t of list) {
     if (t.page) {
@@ -21,9 +22,11 @@ for (const p of L.pages) assert(p.text.length <= 320 && p.hint, "page " + p.id +
 for (const g of Object.values(L.greetings).flat()) assert(g.text.length <= 160, "greeting too long: " + g.text);
 // Greetings and topics follow quest progress.
 assert.equal(L.topicsFor("yun", {}).length, 1);
-assert.equal(L.topicsFor("yun", { crown: "done" }).length, 2);
+assert.equal(L.topicsFor("yun", { crown: "done" }).length, 1);
+assert.equal(L.topicsFor("yun", { crown: "done", dawn: "done" }).length, 2);
 assert.equal(L.greetingFor("yun", {}), null);
-assert(L.greetingFor("yun", { yun: "done", heart: "done", crown: "done" }).includes("vento"));
+assert(L.greetingFor("yun", { yun: "done", heart: "done", crown: "done" }).includes("sombra"));
+assert(L.greetingFor("yun", { yun: "done", heart: "done", crown: "done", dawn: "done" }).includes("vento"));
 assert(L.greetingFor("mi", {}).length > 0);
 assert.equal(L.unreadFor("shan", {}, ["era-chao"]), 2);
 // The Dawn echo only sings after the other four.

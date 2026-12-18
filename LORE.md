@@ -33,13 +33,26 @@ acender lanternas com nomes, juntar relíquias, desenhar mapas, ouvir os ecos.
    atacam, faróis e lanternas se apagam.
 7. **O viajante.** O vento traz o jogador ao Santuário da Aurora, sem memória de como
    chegou. Mestre Yun diz que o vento não traz ninguém por acaso.
+8. **O despertar.** Quando o viajante derruba um colosso do norte, a sombra que ele
+   segurava desperta. No **Altar do Eclipse**, depois da Ponte de Cristal, ela toma
+   forma: o **Esquecimento**, um gigante encapuzado com uma coroa de lascas.
+9. **A canção inteira.** O escudo da sombra só se quebra quando os cinco pilares do
+   altar cantam. Os versos que o viajante já ouviu acendem sozinhos: lembrar é a arma.
+   Vencida, a sombra adormece, e a névoa abandona as pontes.
 
 ## A grande revelação
 
 A quinta voz da canção, a **Aurora**, era a da própria Imperatriz Shen. Ela nunca
 desapareceu: ficou no santuário, esperando. A canção não precisava de uma sexta voz,
 precisava de **alguém que a ouvisse inteira e não a esquecesse**. Esse é o papel do
-viajante. Ao final da campanha, Yun conta o último verso da história.
+viajante. Ao final da campanha, depois de vencer o Esquecimento, Yun conta o último
+verso da história.
+
+## O Esquecimento
+
+A sombra nunca quis destruir o vale. Ela é o que sobra quando ninguém lembra: fome de
+nomes, de cores, de canções. Por isso a luta contra ela usa os Cinco Ecos: cada verso
+ouvido é um pilar que já acende sozinho.
 
 ## A Canção da Aurora
 
@@ -82,13 +95,14 @@ longe. Ouvir os cinco conclui a missão **A Canção da Aurora**, do Irmão Qing
   revela uma página nova. Um **…** sobre a cabeça indica que o habitante ainda tem
   história para contar.
 - **Falas que mudam:** os habitantes cumprimentam de outro jeito depois das missões.
-- **Crônicas do vale** (tecla **C** ou pelo diário): 19 páginas. As que faltam mostram
+- **Crônicas do vale** (tecla **C** ou pelo diário): 20 páginas. As que faltam mostram
   uma dica de onde procurar.
-- **Epílogo:** ao derrotar um colosso, o jogo indica que Yun tem uma última história.
+- **Chefe final:** a missão A sombra sob as nuvens leva ao Altar do Eclipse.
+- **Epílogo:** ao vencer o Esquecimento e voltar a Yun, o jogo indica a última conversa.
 
 ## Ganchos para continuar
 
 - O que são as **luzes sob as nuvens** que Feng viu?
-- A sombra do Eclipse está presa ou apenas adormecida?
+- O Esquecimento foi vencido ou apenas adormeceu de novo?
 - Os outros dois colossos do norte ainda rachados.
 - O Coração de Jade "cansado": ele pode ser curado?

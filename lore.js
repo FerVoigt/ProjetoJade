@@ -119,6 +119,12 @@
       text: "A canção nunca precisou de uma sexta voz. Precisava de alguém que a ouvisse inteira e não a esquecesse. Com os colossos em paz, o vale volta a lembrar, e o vento que trouxe você pode, enfim, descansar.",
       hint: "O mentor do santuário, ao fim da campanha.",
     },
+    {
+      id: "esquecimento",
+      title: "O Esquecimento",
+      text: "A sombra nunca quis destruir o vale. Ela é o que sobra quando ninguém lembra: fome de nomes, de cores, de canções. Os colossos a seguraram por mil anos. Bastou alguém que lembrasse de tudo para fazê-la dormir.",
+      hint: "Vença a sombra no Altar do Eclipse.",
+    },
   ];
 
   // The five echoes of the Song of Dawn. Positions are world coordinates; the four
@@ -136,7 +142,7 @@
   const topics = {
     yun: [
       { ask: "De onde vem a névoa?", page: "nevoa", text: "Dos colossos do norte. Eles seguram a sombra há mil anos, e as rachaduras deixam escapar o sopro dela. Quem respira esquece um pouco de si." },
-      { ask: "Por que o vento me trouxe?", page: "ultimo", after: "crown", text: "A canção nunca pediu uma nova voz, criança. Pedia alguém que a ouvisse inteira e se lembrasse. Você lembrou. Agora o vento pode descansar." },
+      { ask: "Por que o vento me trouxe?", page: "ultimo", after: "dawn", text: "A canção nunca pediu uma nova voz, criança. Pedia alguém que a ouvisse inteira e se lembrasse. Você lembrou. Agora o vento pode descansar." },
     ],
     lin: [
       { ask: "O que a floresta lembra?", text: "As árvores mais velhas viram o chão de perto. Quando a névoa passa, elas se fecham, e os lobos ficam sem saber onde é casa." },
@@ -198,7 +204,8 @@
     yun: [
       { after: "yun", text: "Os espíritos do santuário dormem em paz. Mas a névoa vem de mais longe. Lin e Mei sabem por onde começar." },
       { after: "heart", text: "O colosso das ruínas descansou. Aya, aqui no santuário, pode mostrar o caminho para o norte." },
-      { after: "crown", text: "Você conseguiu. Sente? Até o vento ficou mais calmo. Sente-se um pouco. Tenho uma última coisa para contar." },
+      { after: "crown", text: "O colosso caiu, mas sinto a sombra se mexer sob as nuvens. Ela despertou. Tenho um último pedido." },
+      { after: "dawn", text: "Você conseguiu. Sente? Até o vento ficou mais calmo. Sente-se um pouco. Tenho uma última coisa para contar." },
     ],
     lin: [{ after: "lin", text: "O bambuzal voltou a cantar. Os lobos ainda desconfiam, mas já não atacam por medo." }],
     mei: [
@@ -207,13 +214,16 @@
     ],
     ren: [{ after: "hunt", text: "A trilha está mais segura. Pela primeira vez em meses, uma caravana passou sem fugir." }],
     noor: [{ after: "lights", text: "Está vendo? As ilhas voltaram a conversar. Cada farol responde ao outro." }],
-    sora: [{ after: "crown", text: "O colosso dorme. A névoa recua. Minha família esperou gerações por este dia." }],
+    sora: [
+      { after: "crown", text: "O colosso caiu, mas a névoa não recuou. Algo maior se mexe sob as nuvens. Volte ao Mestre Yun." },
+      { after: "dawn", text: "A névoa recua. Minha família esperou gerações por este dia." },
+    ],
     lian: [{ after: "lanterns", text: "A cidade voltou a brilhar. Hoje à noite, cada lanterna leva também o seu nome." }],
     kai: [{ after: "relics", text: "O selo, o leque e o espelho, juntos de novo. Pergunte-me de quem eram." }],
     wei: [{ after: "patrol", text: "As pontes estão abertas. Os guardas falam de você na troca de turno." }],
     shan: [
       { text: "Senta, viajante. As pernas desta velha já não andam muito, mas a memória vai longe." },
-      { after: "crown", text: "Ouvi dizer que a névoa recuou. Um dia vou contar a sua história nesta praça, sabia?" },
+      { after: "dawn", text: "Ouvi dizer que a névoa recuou. Um dia vou contar a sua história nesta praça, sabia?" },
     ],
     qing: [
       { text: "Os sinos do pagode tocam sozinhos quando um eco desperta. Faz anos que estão calados." },
@@ -228,6 +238,7 @@
       { after: "yun", text: "Disseram que você purificou os espíritos do santuário! Eles brilham? Fazem barulho?" },
       { after: "lanterns", text: "Você acendeu as lanternas! A minha é a azul. Está com o nome do meu gato." },
       { after: "crown", text: "Um colosso! Era grande assim? Maior? Eu sabia!" },
+      { after: "dawn", text: "Você venceu a sombra?! Vou contar pra todo mundo. Até pro meu gato." },
     ],
   };
 

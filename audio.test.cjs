@@ -1,7 +1,7 @@
 const assert = require("node:assert/strict"),
   A = require("./audio.js");
 // Every place the game asks for has a theme, and every theme is playable.
-for (const zone of ["title", "sanctuary", "city", "forest", "ruins", "desert", "frost", "eclipse"]) {
+for (const zone of ["title", "sanctuary", "city", "forest", "ruins", "desert", "frost", "eclipse", "boss"]) {
   const th = A.THEMES[zone];
   assert(th, "theme for " + zone);
   assert(th.bpm >= 40 && th.bpm <= 140, zone + " tempo");
@@ -22,4 +22,4 @@ assert.equal(A.settings.music, 1);
 assert.equal(A.settings.sfx, 0);
 assert.equal(A.running, false);
 assert.equal(A.inspect().running, false);
-console.log("PASS audio: 8 region themes are complete and playable, volumes are clamped and the game stays silent without Web Audio.");
+console.log("PASS audio: 9 themes (8 regions and the final boss) are complete and playable, volumes are clamped and the game stays silent without Web Audio.");

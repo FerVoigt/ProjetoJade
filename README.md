@@ -1,9 +1,22 @@
 # Vale de Jade — Além das nuvens
 
 Protótipo 3D solo de fantasia oriental, desenvolvido em JavaScript e Three.js.
-**Versão 1.3:** música e efeitos sonoros gerados em tempo real, além da história completa do reino (1.2).
+**Versão 1.4:** chefe final no Altar do Eclipse, música e efeitos sonoros gerados em tempo real (1.3) e a história completa do reino (1.2).
 
 ![Santuário da Aurora](previa.png)
+
+## Novidades da 1.4: o chefe final
+
+A campanha agora termina numa luta única contra o **Esquecimento**, a sombra que os colossos seguravam sob as nuvens.
+
+- **Como chegar:** depois de derrotar um colosso (missão de Sora), volte ao Mestre Yun. Ele entrega a missão final, **A sombra sob as nuvens**. Uma **Ponte de Cristal** ao norte das Terras do Eclipse leva ao **Altar do Eclipse**, uma arena flutuante com cinco pilares.
+- **Fase 1:** o chefe ataca com garras (círculo vermelho), chuva de sombras (vários círculos) e ondas que se espalham pela arena. Cada onda tem uma abertura: passe por ela ou use a esquiva (Q). Com 80% de vida, ele chama dois ecos esquecidos.
+- **Fase 2, o escudo:** com 60% de vida, ele fica imune. Acenda os cinco pilares com E para quebrar o escudo. Os pilares dos ecos que você já ouviu na missão A Canção da Aurora acendem sozinhos, então a história ajuda na luta.
+- **Fase 3, o eclipse:** com o escudo quebrado, ele fica atordoado e recebe 50% a mais de dano. Depois os ataques aceleram, e com 35% de vida vem o **Eclipse Total**: só o círculo de luz de um pilar aceso protege.
+- **Regras da luta:** a barra do chefe no topo mostra a fase, a vida e o escudo, e a luta tem música própria. Sair da arena ou cair reinicia a luta, e dá para enfrentá-lo de novo depois de vencer.
+- **Recompensa:** vencer libera a página "O Esquecimento" nas Crônicas. Ao entregar a missão a Yun, aparecem o epílogo e a conversa final.
+
+![Altar do Eclipse](chefe-final.png)
 
 ## Novidades da 1.3: som e música
 
@@ -29,7 +42,7 @@ A história completa está em [LORE.md](LORE.md). No jogo, ela aparece assim:
 - **Falas que mudam** conforme a campanha avança.
 - **Quatro novos habitantes na capital:** Vó Shan (contadora de histórias), Irmão Qing (monge do pagode), Capitã Feng (piloto celeste) e Mi (criança curiosa).
 - **Os Cinco Ecos:** figuras de luz que cantam os versos da Canção da Aurora. Quatro ficam ao lado dos acampamentos do norte, e a última aparece no santuário depois das outras. Eles fazem parte da missão nova **A Canção da Aurora** (Irmão Qing).
-- **Crônicas do vale** (tecla **C** ou pelo diário): 19 páginas, com dicas de onde achar as que faltam.
+- **Crônicas do vale** (tecla **C** ou pelo diário): 20 páginas, com dicas de onde achar as que faltam.
 
 ![Conversa com Vó Shan](historias.png)
 

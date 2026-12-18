@@ -4152,9 +4152,9 @@
 
     el.innerHTML =
       '<div class="epiCard"><small>REINO DAS NUVENS · EPÍLOGO</small><h2>A névoa se dissipa</h2>' +
-      "<p>Com a última sombra derrotada, a luz volta a correr pelas pontes. Sora ergue a lâmina forjada com os ecos recuperados e o vale, pela primeira vez em séculos, amanhece sem medo.</p>" +
+      "<p>Com o Esquecimento adormecido, a névoa abandona as pontes. As lanternas da capital se acendem sozinhas, os faróis respondem de ilha em ilha e, pela primeira vez em mil anos, o vale amanhece sem medo de esquecer.</p>" +
       '<div class="epiStats"><div><b></b><span>Nível</span></div><div><b></b><span>Regiões descobertas</span></div><div><b></b><span>Baús abertos</span></div><div><b></b><span>Moedas de jade</span></div></div>' +
-      '<p class="epiNote">Mestre Yun, no santuário, tem uma última história para você. Campanha Além das nuvens concluída. O mundo continua aberto: explore os baús restantes, reforce sua arma com Bo, repita a prova dos ecos e enfrente os outros colossos.</p>' +
+      '<p class="epiNote">Mestre Yun, no santuário, tem uma última história para você. Campanha Além das nuvens concluída. O mundo continua aberto: explore os baús restantes, reforce sua arma com Bo, enfrente os colossos e desafie de novo o Altar do Eclipse.</p>' +
       "<button>Continuar a jornada →</button></div>";
     const st = el.querySelectorAll(".epiStats b");
     st[0].textContent = level;
@@ -4175,10 +4175,10 @@
   const rewardCampaignV6 = rewardCampaign;
   rewardCampaign = function (id) {
     rewardCampaignV6(id);
-    if (id === "crown") {
+    if (id === "dawn") {
       closeDialog();
       setTimeout(showEpilogue, 250);
-    }
+    } else if (id === "crown") toast("A terra treme sob as nuvens. Volte ao Mestre Yun, no santuário.");
   };
   // v1.1: Cidade de Jade — the walled capital south of the sanctuary.
   const CITY = { x: 0, z: 76, r: 31, wall: 27 };
@@ -5243,6 +5243,659 @@
     if (!journey.lore.prologue) setTimeout(showPrologue, 400);
   };
   refreshEchoes();
+  // v1.4: final boss — Esquecimento, the shadow beneath the clouds, on the Altar of the Eclipse.
+  const ARENA = { x: 0, z: -392, r: 24 };
+  const PILLAR_R = 16;
+  const ECHO_COLORS = JadeLore.echoes.map((e) => e.color);
+  const arenaRoot = M.group(scene, ARENA.x, 0, ARENA.z);
+  {
+    const k = new M.Kit();
+    k.cyl(ARENA.r + 1, ARENA.r - 4, 3, "#3a3149", 0, -1.62, 0, 64);
+    k.cyl(ARENA.r + 0.6, ARENA.r + 0.6, 0.12, "#4b4262", 0, -0.08, 0, 64);
+    k.cyl(10.5, 10.5, 0.1, "#3d3452", 0, -0.02, 0, 48);
+    for (const [r, c] of [
+      [22.6, "#8f74d6"],
+      [10.2, "#b394ff"],
+      [5.4, "#d9c4ff"],
+    ])
+      k.torus(r, 0.09, c, 0, 0.06, 0, Math.PI / 2, 0, 0, "glow");
+    // Rune spokes between the inner and outer rings.
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2;
+      k.box(0.12, 0.04, 11.6, "#7a62bd", Math.sin(a) * 16.4, 0.05, Math.cos(a) * 16.4, 0, a, 0, "glow");
+    }
+    // Broken crystal spikes along the rim, like the cracks of a colossus.
+    for (let i = 0; i < 26; i++) {
+      const a = (i / 26) * Math.PI * 2 + 0.11,
+        r = ARENA.r - 0.6,
+        h = 1.4 + ((i * 37) % 11) * 0.28;
+      k.add(new T.OctahedronGeometry(0.6), i % 3 ? "#5a4a7d" : "#8d6ed1", Math.sin(a) * r, h * 0.45, Math.cos(a) * r, 0.2, a, 0.15, 0.7, h, 0.7, i % 3 ? "lit" : "glow");
+    }
+    k.build(arenaRoot, M.toon(), 0.02);
+  }
+  // Crystal bridge from the last camp to the altar.
+  const bridgeStart = ARENA.z + 64,
+    bridgeEnd = ARENA.z + ARENA.r - 0.5;
+  {
+    const k = new M.Kit();
+    for (let z = bridgeEnd; z < bridgeStart; z += 2.1) {
+      k.box(4.4, 0.32, 1.95, "#4b4262", 0, -0.16, z - ARENA.z);
+      for (const sx of [-1, 1]) k.box(0.18, 0.12, 1.95, "#9b80e0", sx * 2.25, 0.04, z - ARENA.z, 0, 0, 0, "glow");
+    }
+    for (let z = bridgeEnd + 3; z < bridgeStart; z += 8)
+      for (const sx of [-1, 1]) {
+        k.cyl(0.14, 0.18, 1.6, "#3a3149", sx * 2.35, 0.8, z - ARENA.z);
+        k.add(new T.OctahedronGeometry(0.28), "#c9a8ff", sx * 2.35, 1.85, z - ARENA.z, 0, 0, 0, 1, 1.5, 1, "glow");
+      }
+    k.build(arenaRoot, M.toon(), 0.02);
+  }
+  const altarSign = label("Altar do Eclipse", "#d9c4ff");
+  altarSign.position.set(ARENA.x, 4.2, bridgeEnd + 2);
+  altarSign.scale.set(6, 0.94, 1);
+  scene.add(altarSign);
+  // The five pillars of the echoes: lit pillars break the shield and shelter from the eclipse.
+  const pillars = ECHO_COLORS.map((color, i) => {
+    const a = (i / 5) * Math.PI * 2 + Math.PI,
+      x = ARENA.x + Math.sin(a) * PILLAR_R,
+      z = ARENA.z + Math.cos(a) * PILLAR_R;
+    const g = M.group(scene, x, 0, z);
+    const k = new M.Kit();
+    k.cyl(1.1, 1.3, 0.5, "#4b4262", 0, 0.25, 0, 10);
+    k.cyl(0.42, 0.55, 3.4, "#5d527a", 0, 2.1, 0, 8);
+    k.cyl(0.75, 0.6, 0.3, "#4b4262", 0, 3.9, 0, 8);
+    k.build(g, M.toon(), 0.03);
+    const crystal = new T.Mesh(new T.OctahedronGeometry(0.62), new T.MeshBasicMaterial({ color: "#4a4258" }));
+    crystal.position.y = 4.8;
+    crystal.scale.y = 1.5;
+    g.add(crystal);
+    const safe = ring(3, color, 0, 0, 0.09);
+    scene.remove(safe);
+    g.add(safe);
+    safe.visible = false;
+    const tag = label(JadeLore.echoes[i].name.replace("Eco", "Pilar") + " · E", "#efe6ff");
+    tag.position.y = 6.2;
+    g.add(tag);
+    tag.visible = false;
+    obstacle(x, z, 0.9);
+    return { i, x, z, g, crystal, safe, tag, color, lit: false };
+  });
+  // The boss model: a hooded giant of shadow with a crown of shards and long claws.
+  function shadowModel(g) {
+    const rig = new T.Group(),
+      float = new T.Group();
+    g.add(rig);
+    rig.add(float);
+    const k = new M.Kit();
+    k.lathe(
+      [
+        [0.2, 0],
+        [1.9, 0.4],
+        [1.6, 1.6],
+        [1.25, 3.1],
+        [1.05, 4.2],
+        [0.7, 4.8],
+      ],
+      "#1f1830",
+      0,
+      0.3,
+      0,
+      18,
+    );
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 9) * Math.PI * 2;
+      k.cone(0.42, 1.5, "#2a2140", Math.sin(a) * 1.55, 0.25, Math.cos(a) * 1.55, 5, Math.PI, 0, 0);
+    }
+    k.sphere(1.25, "#261d3a", 0, 4.6, 0, 1.6, 0.85, 1.1);
+    k.sphere(0.95, "#2c2244", 0, 5.55, -0.05, 1, 1.15, 1);
+    k.cone(0.9, 1.5, "#2c2244", 0, 6.5, -0.25, 8, -0.35, 0, 0);
+    k.sphere(0.62, "#07040d", 0, 5.45, 0.42, 1, 1.05, 0.7);
+    for (const sx of [-1, 1]) k.sphere(0.11, "#ffd4f5", sx * 0.24, 5.55, 0.86, 1.6, 0.8, 0.6, 1, "glow");
+    for (let i = 0; i < 7; i++) {
+      const a = -0.9 + (i / 6) * 1.8;
+      k.add(new T.OctahedronGeometry(0.22), "#c39bff", Math.sin(a) * 0.95, 6.55 + Math.cos(a * 1.7) * 0.25, Math.cos(a) * 0.55 - 0.2, 0, 0, a * 0.4, 0.8, 2.4, 0.8, "glow");
+    }
+    k.torus(1.2, 0.05, "#b394ff", 0, 4.2, 0, Math.PI / 2, 0, 0, "glow");
+    const parts = k.build(float, M.toon(), 0.05, "#7d4bc9");
+    parts.mesh.userData.flash = true;
+    const arms = [-1, 1].map((sx) => {
+      const arm = M.group(float, sx * 1.75, 4.7, 0);
+      const ak = new M.Kit();
+      ak.cyl(0.3, 0.42, 2.4, "#241b36", 0, -1.2, 0, 8);
+      ak.sphere(0.46, "#2c2244", 0, -2.5, 0.1);
+      for (let c = 0; c < 4; c++) ak.cone(0.1, 1.2, "#cbb0ff", (c - 1.5) * 0.2, -3.05, 0.35, 5, 0.55, 0, (c - 1.5) * 0.15, "glow");
+      ak.build(arm, parts.mesh.material, 0.04, "#7d4bc9");
+      arm.rotation.z = sx * 0.35;
+      return arm;
+    });
+    const shards = [];
+    for (let i = 0; i < 6; i++) {
+      const s = new T.Mesh(new T.OctahedronGeometry(0.32), new T.MeshBasicMaterial({ color: "#c9a8ff" }));
+      float.add(s);
+      shards.push(s);
+    }
+    const shield = new T.Mesh(
+      new T.SphereGeometry(4.4, 28, 18),
+      new T.MeshBasicMaterial({ color: "#b394ff", transparent: true, opacity: 0.22, depthWrite: false }),
+    );
+    shield.position.y = 3.6;
+    shield.visible = false;
+    float.add(shield);
+    return {
+      rig,
+      float,
+      body: parts.mesh,
+      arms,
+      shield,
+      pose: 0,
+      anim(t) {
+        float.position.y = 0.6 + Math.sin(t * 1.3) * 0.35 + (fb.phase === 2 ? 2.4 : 0);
+        const raise = this.pose;
+        arms.forEach((a, i) => {
+          const sx = i ? 1 : -1;
+          a.rotation.x = -raise * 2.2 + Math.sin(t * 1.6 + i) * 0.12;
+          a.rotation.z = sx * (0.35 + raise * 0.5 + Math.sin(t * 1.1 + i * 2) * 0.06);
+        });
+        shards.forEach((s, i) => {
+          const a = t * 0.9 + (i / shards.length) * Math.PI * 2;
+          s.position.set(Math.cos(a) * 3, 3.2 + Math.sin(t * 2 + i) * 0.6, Math.sin(a) * 3);
+          s.rotation.y = t * 2;
+        });
+        shield.rotation.y = t * 0.4;
+        shield.material.opacity = 0.18 + Math.sin(t * 3) * 0.05;
+      },
+    };
+  }
+  const BOSS_HP = 12000;
+  const bossGroup = new T.Group();
+  scene.add(bossGroup);
+  bossGroup.position.set(ARENA.x, 0, ARENA.z);
+  const bossModel = shadowModel(bossGroup);
+  bossGroup.scale.setScalar(1.25);
+  const bossTag = label("Esquecimento · Sombra do Eclipse", "#f1e4ff");
+  bossTag.position.y = 8.6;
+  bossTag.scale.set(6.2, 0.95, 1);
+  bossGroup.add(bossTag);
+  const bossAura = ring(5, "#b394ff", ARENA.x, ARENA.z);
+  const shadowBoss = {
+    id: 990,
+    type: "eclipse",
+    name: "Esquecimento",
+    kind: "CHEFE FINAL · NÍVEL 15",
+    color: "#b394ff",
+    power: 30,
+    reward: 1400,
+    level: 15,
+    g: bossGroup,
+    aura: bossAura,
+    tag: bossTag,
+    hp: BOSS_HP,
+    max: BOSS_HP,
+    x: ARENA.x,
+    z: ARENA.z,
+    boss: true,
+    hit: 0,
+    atk: Infinity,
+    aggro: 0.001,
+    alive: true,
+    dormant: true,
+    model: bossModel,
+    final: true,
+  };
+  enemies.push(shadowBoss);
+  // The boss is huge: reach is measured from the edge of its robe, not its center.
+  const BOSS_SIZE = 2.2;
+  obstacle(ARENA.x, ARENA.z, BOSS_SIZE);
+  const distanceToV14 = distanceTo;
+  distanceTo = function (e) {
+    const d = distanceToV14(e);
+    return e === shadowBoss ? Math.max(0, d - BOSS_SIZE) : d;
+  };
+  // Fight state. Telegraphs are ground rings that resolve after a delay; waves expand with a gap.
+  const fb = { phase: 0, cd: 3, stagger: 0, eclipseCD: 0, adds: [], marks: [], waves: [], next80: true, next45: true, intro: false, won: false };
+  function bossAvailable() {
+    return questStates.crown === "done";
+  }
+  function bossMusic() {
+    return fb.phase > 0 && fb.phase < 4;
+  }
+  function arenaDistance() {
+    return Math.hypot(player.position.x - ARENA.x, player.position.z - ARENA.z);
+  }
+  function hurtPlayerAt(x, z, radius, power) {
+    for (const n of summons) if (Math.hypot(n.g.position.x - x, n.g.position.z - z) < radius) n.hp -= power * 0.8;
+    if (dodgeTime > 0 || Math.hypot(player.position.x - x, player.position.z - z) >= radius) return false;
+    combatTime = 6;
+    hp -= power * config().armor * (shieldTime > 0 ? 0.35 : 1) * (1 - Math.min(0.65, gearBonus.defense / 100));
+    sfx("hurt");
+    if (hp <= 0) {
+      respawn();
+      return true;
+    }
+    return false;
+  }
+  function telegraph(x, z, r, delay, power, color = "#ff6b8a") {
+    const m = ring(r, color, x, z, 0.12);
+    m.material.opacity = 0.9;
+    const fill = new T.Mesh(
+      new T.CircleGeometry(r, 40),
+      new T.MeshBasicMaterial({ color, transparent: true, opacity: 0.12, depthWrite: false }),
+    );
+    fill.rotation.x = -Math.PI / 2;
+    fill.position.set(x, 0.1, z);
+    scene.add(fill);
+    fb.marks.push({ x, z, r, t: delay, t0: delay, power, m, fill });
+  }
+  function wave(power, speed = 9) {
+    const gap = Math.random() * Math.PI * 2,
+      width = Math.PI / 3;
+    const m = new T.Mesh(
+      new T.RingGeometry(0.88, 1, 72, 1, gap + width / 2, Math.PI * 2 - width),
+      new T.MeshBasicMaterial({ color: "#c08cff", transparent: true, opacity: 0.75, side: T.DoubleSide, depthWrite: false }),
+    );
+    m.rotation.x = -Math.PI / 2;
+    m.position.set(shadowBoss.g.position.x, 0.15, shadowBoss.g.position.z);
+    scene.add(m);
+    fb.waves.push({ r: 1.5, speed, gap, width, power, m, hit: false });
+    sfx("nova", { cls: "summoner" });
+  }
+  function clearHazards() {
+    for (const k of fb.marks) {
+      if (k.fill) {
+        scene.remove(k.fill);
+        k.fill.geometry.dispose();
+      }
+      scene.remove(k.m);
+      k.m.geometry.dispose();
+    }
+    for (const w of fb.waves) {
+      scene.remove(w.m);
+      w.m.geometry.dispose();
+    }
+    fb.marks = [];
+    fb.waves = [];
+  }
+  function clearAdds() {
+    for (const a of fb.adds) {
+      const i = enemies.indexOf(a);
+      if (i >= 0) enemies.splice(i, 1);
+      if (selected === a) selected = null;
+      destroyGroup(a.g);
+      destroyGroup(a.aura);
+    }
+    fb.adds = [];
+  }
+  function summonAdds() {
+    for (const sx of [-1, 1]) {
+      const e = spawnExtra(980 + fb.adds.length, "wisp", shadowBoss.g.position.x + sx * 6, shadowBoss.g.position.z + 4);
+      e.event = true;
+      e.max = e.hp = 420;
+      e.power = 18;
+      e.level = 14;
+      e.reward = 120;
+      e.aggro = 30;
+      e.kind = "ECO ESQUECIDO · NÍVEL 14";
+      e.name = "Eco esquecido";
+      fb.adds.push(e);
+    }
+    toast("O Esquecimento chama ecos perdidos!");
+  }
+  function setPillar(p, lit) {
+    p.lit = lit;
+    p.crystal.material.color.set(lit ? p.color : "#4a4258");
+    p.safe.visible = lit && fb.phase === 3;
+    p.tag.visible = !lit && fb.phase === 2;
+  }
+  function resetFight() {
+    clearHazards();
+    clearAdds();
+    fb.phase = 0;
+    fb.cd = 3;
+    fb.stagger = 0;
+    fb.eclipseCD = 0;
+    fb.next80 = fb.next45 = true;
+    fb.intro = false;
+    for (const p of pillars) setPillar(p, false);
+    shadowBoss.hp = shadowBoss.max;
+    shadowBoss.dormant = true;
+    shadowBoss.hit = 0;
+    if (!shadowBoss.alive) {
+      shadowBoss.alive = true;
+      scene.add(shadowBoss.g, shadowBoss.aura);
+    }
+    bossModel.shield.visible = false;
+    bossModel.pose = 0;
+    $("bossBar").hidden = true;
+  }
+  function startFight() {
+    fb.phase = 1;
+    fb.cd = 2.5;
+    shadowBoss.dormant = false;
+    $("bossBar").hidden = false;
+    toast("O Esquecimento desperta · desvie dos círculos e use Q nas ondas");
+    sfx("summon");
+  }
+  function enterShield() {
+    fb.phase = 2;
+    fb.cd = 2;
+    bossModel.shield.visible = true;
+    clearHazards();
+    const heard = journey.lore.echoes;
+    toast(heard.length ? "Escudo do Esquecimento! Os ecos que você ouviu já cantam nos pilares." : "Escudo do Esquecimento! Acenda os cinco pilares com E.");
+    pillars.forEach((p, i) => {
+      setPillar(p, false);
+      if (heard.includes(i))
+        setTimeout(() => {
+          if (fb.phase !== 2) return;
+          lightPillar(p);
+        }, 700 + i * 650);
+    });
+  }
+  function lightPillar(p) {
+    if (p.lit) return;
+    setPillar(p, true);
+    burst(p.x, p.z, p.color, 22, 4.6);
+    sfx("echo", { id: p.i });
+    if (pillars.every((q) => q.lit)) breakShield();
+  }
+  function breakShield() {
+    fb.phase = 3;
+    fb.stagger = 6;
+    fb.cd = 6.5;
+    fb.eclipseCD = 14;
+    bossModel.shield.visible = false;
+    for (const p of pillars) setPillar(p, true);
+    burst(shadowBoss.g.position.x, shadowBoss.g.position.z, "#f3e6ff", 40, 4);
+    sfx("levelup");
+    toast("A canção quebrou o escudo! A sombra está vulnerável.");
+  }
+  function victory() {
+    fb.phase = 4;
+    fb.won = true;
+    journey.finalWon = true;
+    clearHazards();
+    clearAdds();
+    for (const p of pillars) {
+      p.crystal.material.color.set("#ffe9a8");
+      p.safe.visible = false;
+    }
+    for (let i = 0; i < 5; i++)
+      setTimeout(() => burst(ARENA.x + (Math.random() - 0.5) * 12, ARENA.z + (Math.random() - 0.5) * 12, i % 2 ? "#ffe9a8" : "#d9c4ff", 40, 3), i * 220);
+    sfx("fanfare");
+    unlockPage("esquecimento", true);
+    saveRequested = true;
+    updateObjective();
+    setTimeout(() => {
+      $("bossBar").hidden = true;
+      toast("O Esquecimento adormeceu. Volte ao Mestre Yun, no santuário.");
+    }, 1600);
+  }
+  // Boss HUD bar.
+  {
+    const bar = document.createElement("div");
+    bar.id = "bossBar";
+    bar.hidden = true;
+    bar.innerHTML = '<b>Esquecimento</b><small id="bossPhase">SOMBRA DO ECLIPSE</small><div class="bossTrack"><i id="bossFill"></i><i id="bossShield"></i></div>';
+    document.body.append(bar);
+  }
+  function updateBossHUD() {
+    if ($("bossBar").hidden) return;
+    $("bossFill").style.width = (shadowBoss.hp / shadowBoss.max) * 100 + "%";
+    const lit = pillars.filter((p) => p.lit).length;
+    $("bossShield").style.width = fb.phase === 2 ? (1 - lit / 5) * 100 + "%" : "0%";
+    $("bossPhase").textContent =
+      fb.phase === 1
+        ? "FASE 1 · A SOMBRA DESPERTA"
+        : fb.phase === 2
+          ? "ESCUDO · PILARES ACESOS " + lit + " / 5"
+          : fb.phase === 3
+            ? fb.stagger > 0
+              ? "VULNERÁVEL · DANO AUMENTADO"
+              : "FASE 3 · O ECLIPSE"
+            : "VENCIDO";
+  }
+  function bossAttack() {
+    const p = player.position;
+    if (fb.phase === 2) {
+      wave(24, 8);
+      fb.cd = 3.6;
+      return;
+    }
+    const roll = Math.random(),
+      hard = fb.phase === 3;
+    bossModel.pose = 1;
+    setTimeout(() => (bossModel.pose = 0), 900);
+    if (hard && fb.eclipseCD <= 0 && shadowBoss.hp < shadowBoss.max * 0.35) {
+      // Total eclipse: only the light of a pillar protects.
+      fb.eclipseCD = 22;
+      const dark = new T.Mesh(
+        new T.CircleGeometry(ARENA.r, 64),
+        new T.MeshBasicMaterial({ color: "#14081f", transparent: true, opacity: 0, depthWrite: false }),
+      );
+      dark.rotation.x = -Math.PI / 2;
+      dark.position.set(ARENA.x, 0.08, ARENA.z);
+      scene.add(dark);
+      fb.marks.push({ eclipse: true, t: 3.4, t0: 3.4, m: dark });
+      toast("ECLIPSE TOTAL · abrigue-se no círculo de um pilar!");
+      sfx("summon");
+      fb.cd = 5;
+      return;
+    }
+    if (roll < 0.4) {
+      telegraph(p.x, p.z, 3.2, hard ? 0.85 : 1.05, 34);
+      sfx("warn");
+    } else if (roll < 0.75) {
+      for (let i = 0; i < (hard ? 7 : 5); i++) {
+        const a = Math.random() * Math.PI * 2,
+          r = i === 0 ? 0 : 2 + Math.random() * 5;
+        telegraph(p.x + Math.cos(a) * r, p.z + Math.sin(a) * r, 2, 1.25 + i * 0.08, 22, "#c08cff");
+      }
+      sfx("warn");
+    } else wave(26, hard ? 10 : 8.5);
+    fb.cd = hard ? 1.9 : 2.6;
+  }
+  function updateFight(dt) {
+    const d = arenaDistance();
+    shadowBoss.g.visible = shadowBoss.aura.visible = bossAvailable() && (shadowBoss.alive || fb.phase === 4);
+    if (!bossAvailable()) return;
+    if (fb.phase > 0 && d > ARENA.r + 7) {
+      resetFight();
+      return;
+    }
+    if (fb.phase === 4) return;
+    if (fb.phase === 0) {
+      if (d < ARENA.r - 5 && shadowBoss.alive) startFight();
+      return;
+    }
+    shadowBoss.g.rotation.y = Math.atan2(player.position.x - shadowBoss.g.position.x, player.position.z - shadowBoss.g.position.z);
+    fb.cd -= dt;
+    fb.stagger = Math.max(0, fb.stagger - dt);
+    fb.eclipseCD -= dt;
+    if (fb.phase === 1 && shadowBoss.hp <= shadowBoss.max * 0.8 && fb.next80) {
+      fb.next80 = false;
+      summonAdds();
+    }
+    if (fb.phase === 1 && shadowBoss.hp <= shadowBoss.max * 0.6) enterShield();
+    if (fb.phase === 3 && shadowBoss.hp <= shadowBoss.max * 0.45 && fb.next45) {
+      fb.next45 = false;
+      summonAdds();
+    }
+    if (fb.cd <= 0 && fb.stagger <= 0) bossAttack();
+    // Resolve ground telegraphs.
+    for (let i = fb.marks.length - 1; i >= 0; i--) {
+      const k = fb.marks[i];
+      k.t -= dt;
+      if (k.eclipse) {
+        k.m.material.opacity = Math.min(0.7, (1 - Math.max(0, k.t) / k.t0) * 0.7);
+        if (k.t > 0) continue;
+        fb.marks.splice(i, 1);
+        scene.remove(k.m);
+        k.m.geometry.dispose();
+        const sheltered = pillars.some((p) => p.lit && Math.hypot(player.position.x - p.x, player.position.z - p.z) < 3);
+        burst(player.position.x, player.position.z, "#5b3d8f", 40, 2);
+        if (!sheltered) hurtPlayerAt(player.position.x, player.position.z, 99, 48);
+        continue;
+      }
+      k.fill.material.opacity = 0.1 + (1 - Math.max(0, k.t) / k.t0) * 0.3;
+      if (k.t > 0) continue;
+      fb.marks.splice(i, 1);
+      scene.remove(k.m, k.fill);
+      k.m.geometry.dispose();
+      k.fill.geometry.dispose();
+      burst(k.x, k.z, "#c08cff", 12, 0.4);
+      if (hurtPlayerAt(k.x, k.z, k.r, k.power)) return;
+    }
+    // Expanding waves: pass through the gap or dodge with Q.
+    for (let i = fb.waves.length - 1; i >= 0; i--) {
+      const w = fb.waves[i];
+      w.r += w.speed * dt;
+      w.m.scale.setScalar(w.r);
+      w.m.material.opacity = 0.75 * (1 - w.r / (ARENA.r + 3));
+      const dx = player.position.x - w.m.position.x,
+        dz = player.position.z - w.m.position.z,
+        dist = Math.hypot(dx, dz);
+      if (!w.hit && Math.abs(dist - w.r) < 0.85) {
+        // Ring geometry angles start on +x and turn toward -z once laid flat.
+        const ang = Math.atan2(-dz, dx),
+          off = Math.abs(((ang - w.gap + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
+        if (off > w.width / 2) {
+          w.hit = true;
+          if (hurtPlayerAt(player.position.x, player.position.z, 99, w.power)) return;
+        }
+      }
+      if (w.r > ARENA.r + 3) {
+        scene.remove(w.m);
+        w.m.geometry.dispose();
+        fb.waves.splice(i, 1);
+      }
+    }
+    updateBossHUD();
+  }
+  // Damage rules: shielded shadowBoss is immune, a staggered shadowBoss takes more.
+  const damageV14 = damage;
+  damage = function (e, n) {
+    if (e === shadowBoss) {
+      if (!bossAvailable() || fb.phase === 4) return;
+      if (fb.phase === 0) startFight();
+      if (fb.phase === 2) {
+        const f = label("Escudo", "#d9c4ff");
+        f.scale.set(2.4, 0.5, 1);
+        f.position.copy(shadowBoss.g.position);
+        f.position.y = 6;
+        scene.add(f);
+        floaters.push({ m: f, life: 0.7 });
+        return;
+      }
+      if (fb.stagger > 0) n *= 1.5;
+    }
+    damageV14(e, n);
+    if (e === shadowBoss && !shadowBoss.alive) victory();
+  };
+  const interactV14 = interact;
+  interact = function () {
+    if (fb.phase === 2) {
+      const p = pillars.find((p) => !p.lit && Math.hypot(player.position.x - p.x, player.position.z - p.z) < 3.4);
+      if (p) {
+        lightPillar(p);
+        return;
+      }
+    }
+    interactV14();
+  };
+  const inWorldV14 = inWorld;
+  inWorld = function (x, z) {
+    return (
+      inWorldV14(x, z) ||
+      Math.hypot(x - ARENA.x, z - ARENA.z) <= ARENA.r - 0.8 ||
+      (Math.abs(x - ARENA.x) < 2.2 && z > bridgeEnd - 1 && z < bridgeStart + 2)
+    );
+  };
+  const regionNameV14 = regionName;
+  regionName = function () {
+    if (arenaDistance() < ARENA.r) return "Altar do Eclipse";
+    if (Math.abs(player.position.x - ARENA.x) < 3 && player.position.z < bridgeStart && player.position.z > bridgeEnd - 1)
+      return "Ponte de Cristal";
+    return regionNameV14();
+  };
+  const minimapV14 = minimap;
+  minimap = function () {
+    minimapV14();
+    const scale = 1.18,
+      x = 85 + (ARENA.x - player.position.x) * scale,
+      z = 85 + (ARENA.z - player.position.z) * scale;
+    if (Math.hypot(x - 85, z - 85) > 85 + ARENA.r * scale) return;
+    map.save();
+    map.beginPath();
+    map.arc(85, 85, 85, 0, 7);
+    map.clip();
+    map.fillStyle = "#6f64a0";
+    map.fillRect(85 + (-2.2 - player.position.x) * scale, 85 + (bridgeEnd - player.position.z) * scale, 4.4 * scale, (bridgeStart - bridgeEnd) * scale);
+    map.fillStyle = "#4b4262";
+    map.beginPath();
+    map.arc(x, z, ARENA.r * scale, 0, 7);
+    map.fill();
+    if (bossAvailable() && shadowBoss.alive) {
+      map.fillStyle = "#c39bff";
+      map.beginPath();
+      map.arc(x, z, 5, 0, 7);
+      map.fill();
+    }
+    map.fillStyle = "#fff3b6";
+    map.beginPath();
+    map.arc(85, 85, 4, 0, 7);
+    map.fill();
+    map.restore();
+  };
+  const progressV14 = questProgress;
+  questProgress = function (id) {
+    return id === "dawn" ? (journey.finalWon ? 1 : 0) : progressV14(id);
+  };
+  const objectiveTargetV14 = objectiveTarget;
+  objectiveTarget = function (id) {
+    if (id === "dawn" && !journey.finalWon) return new T.Vector3(ARENA.x, 0, ARENA.z);
+    return objectiveTargetV14(id);
+  };
+  const updateExpansionV14 = updateExpansion;
+  updateExpansion = function (dt) {
+    updateExpansionV14(dt);
+    if (fb.phase === 2) {
+      const p = pillars.find((p) => !p.lit && Math.hypot(player.position.x - p.x, player.position.z - p.z) < 3.4);
+      if (p) {
+        $("interactHint").hidden = false;
+        $("interactHint").textContent = "E · Acender o " + p.tag.userData.name;
+      }
+    }
+  };
+  pillars.forEach((p) => (p.tag.userData.name = JadeLore.echoes[p.i].name.replace("Eco", "Pilar")));
+  let fightLast = performance.now();
+  (function fightLoop() {
+    requestAnimationFrame(fightLoop);
+    const now = performance.now(),
+      dt = Math.min(0.1, (now - fightLast) / 1000);
+    fightLast = now;
+    if (!started || menuMode !== "playing" || !running) return;
+    updateFight(dt);
+  })();
+  // The boss bar already shows the boss; hide the regular target card for it.
+  const targetHUDV14 = targetHUD;
+  targetHUD = function () {
+    targetHUDV14();
+    if (selected === shadowBoss && !$("bossBar").hidden) $("target").hidden = true;
+  };
+  // Loading a character clears every enemy; keep the boss and put it back, reset.
+  const clearEnemiesV14 = clearEnemies;
+  clearEnemies = function () {
+    const i = enemies.indexOf(shadowBoss);
+    if (i >= 0) enemies.splice(i, 1);
+    clearEnemiesV14();
+    enemies.push(shadowBoss);
+    resetFight();
+  };
+  const loadAdventureV14 = loadAdventure;
+  loadAdventure = function (st) {
+    loadAdventureV14(st);
+    resetFight();
+    fb.won = !!journey.finalWon;
+  };
   // v1.3: music by region, ambience, footsteps and event sounds.
   {
     const unlock = () => JadeAudio.unlock();
@@ -5277,6 +5930,7 @@
     let lastZone = "sanctuary";
     function musicZone() {
       if (!started) return "title";
+      if (bossMusic()) return "boss";
       const p = player.position;
       if (Math.hypot(p.x - CITY.x, p.z - CITY.z) < CITY.r + 2 || (Math.abs(p.x) < 3 && p.z > 33 && p.z < 50))
         return (lastZone = "city");

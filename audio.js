@@ -18,6 +18,7 @@
     ruins: { gain: 1.2, root: 59, scale: HIRA, bpm: 64, lead: "bell", pad: "glass", density: 0.38, chords: [0, 3, 2, 4], perc: null, drone: 47, bright: 2200 },
     desert: { gain: 1.0, root: 52, scale: DESERT, bpm: 90, lead: "reed", pad: "warm", density: 0.5, chords: [0, 0, 3, 2], perc: "hand", pattern: [1, 0, 0, 0.6, 0, 0.5, 0.7, 0], drone: 40, bright: 2000 },
     frost: { gain: 1.5, root: 69, scale: PENTA, bpm: 60, lead: "bell", pad: "glass", density: 0.33, chords: [0, 2, 3, 1], perc: null, drone: null, bright: 3200 },
+    boss: { gain: 1.1, root: 45, scale: IWATO, bpm: 116, lead: "reed", pad: "dark", density: 0.62, chords: [0, 1, 0, 3], perc: "taiko", pattern: [1, 0, 0.6, 0, 1, 0, 0.6, 0.8], drone: 33, bright: 1800 },
     eclipse: { gain: 1.2, root: 50, scale: IWATO, bpm: 56, lead: "reed", pad: "dark", density: 0.34, chords: [0, 1, 3, 0], perc: "taiko", pattern: [1, 0, 0, 0, 0.5, 0, 0, 0], drone: 38, bright: 1300 },
   };
   const midi = (n) => 440 * Math.pow(2, (n - 69) / 12);
