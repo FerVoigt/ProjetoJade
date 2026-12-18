@@ -51,6 +51,36 @@
       coins: 350,
       item: ["weapon", 9, "epic"],
     },
+    // Cidade de Jade, the capital south of the sanctuary.
+    lanterns: {
+      npc: "lian",
+      title: "O festival das lanternas",
+      text: "A cidade perdeu o brilho desde que a névoa chegou. Acenda as cinco lanternas do festival espalhadas pelas ruas da Cidade de Jade: aproxime-se de cada uma e pressione E.",
+      goal: 5,
+      reward: 160,
+      coins: 120,
+      item: ["amulet", 2, "rare"],
+    },
+    relics: {
+      npc: "kai",
+      requires: "lanterns",
+      title: "Relíquias do velho reino",
+      text: "Três relíquias da antiga corte se perderam: uma no Santuário da Aurora, outra na Floresta dos Sussurros e a última nas Ruínas Celestes. Procure o brilho dourado, pressione E e traga-as para mim.",
+      goal: 3,
+      reward: 240,
+      coins: 160,
+      item: ["weapon", 4, "rare"],
+    },
+    patrol: {
+      npc: "wei",
+      requires: "relics",
+      title: "Patrulha das pontes",
+      text: "Caravanas não chegam se as criaturas dominarem as rotas. Derrote doze criaturas da fronteira ao norte e volte ao quartel. Vitórias anteriores também contam.",
+      goal: 12,
+      reward: 300,
+      coins: 200,
+      item: ["robe", 5, "rare"],
+    },
   };
   function clean(raw, oldEnemies = []) {
     const s = raw && typeof raw === "object" ? raw : {},
@@ -63,6 +93,8 @@
       beacons: ids(s.beacons, 2),
       chests: ids(s.chests, 11),
       trialWon: s.trialWon === true,
+      cityLanterns: ids(s.cityLanterns, 4),
+      relics: ids(s.relics, 2),
       tracked: Object.hasOwn(quests, s.tracked) ? s.tracked : null,
     };
   }

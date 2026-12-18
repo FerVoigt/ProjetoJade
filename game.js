@@ -2750,6 +2750,130 @@
     materials.forEach((m) => m.dispose());
     textures.forEach((t) => t.dispose());
   }
+  // v1.1 scenery kits for the procedural frontier.
+  const detailCanvas = document.createElement("canvas");
+  detailCanvas.width = detailCanvas.height = 512;
+  {
+    const c = detailCanvas.getContext("2d"),
+      rr = S.random(4242);
+    c.fillStyle = "#d8d8d8";
+    c.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 9000; i++) {
+      const v = Math.round(170 + rr() * 85);
+      c.fillStyle = "rgb(" + v + "," + v + "," + v + ")";
+      c.globalAlpha = 0.35;
+      c.beginPath();
+      c.ellipse(rr() * 512, rr() * 512, 1 + rr() * 5, 0.6 + rr() * 2.5, rr() * 3, 0, 7);
+      c.fill();
+    }
+    c.globalAlpha = 1;
+  }
+  const detailTexture = new T.CanvasTexture(detailCanvas);
+  detailTexture.colorSpace = T.SRGBColorSpace;
+  detailTexture.wrapS = detailTexture.wrapT = T.RepeatWrapping;
+  detailTexture.repeat.set(3, 3);
+  const decorMaterial = M.toon();
+  const decorCache = new Map();
+  function kitGeometry(k) {
+    const lit = M.Kit.merge(k.layers.lit),
+      glow = M.Kit.merge(k.layers.glow);
+    k.layers = { lit: [], glow: [] };
+    return { lit, glow };
+  }
+  function biomeDecor(biome) {
+    if (decorCache.has(biome)) return decorCache.get(biome);
+    const out = [],
+      K = () => new M.Kit();
+    if (biome === 0) {
+      for (const [c1, c2] of [
+        ["#3f7f62", "#57986f"],
+        ["#4d8a52", "#6aa65d"],
+      ]) {
+        const k = K();
+        k.cyl(0.16, 0.28, 1.6, "#6b5642", 0, 0.8, 0, 6);
+        for (let i = 0; i < 4; i++) k.cone(1.55 - i * 0.32, 1.5, i % 2 ? c2 : c1, 0, 1.5 + i * 0.85, 0, 8);
+        out.push(kitGeometry(k));
+      }
+    } else if (biome === 1) {
+      {
+        const k = K();
+        const bands = ["#c99a5c", "#b5824a", "#d8ae6d", "#a8733f"];
+        for (let i = 0; i < 4; i++) k.cyl(0.95 - i * 0.12, 1.05 - i * 0.12, 0.9, bands[i], 0, 0.45 + i * 0.9, 0, 7);
+        k.cyl(0.55, 0.62, 0.3, "#e0bd80", 0, 3.75, 0, 7);
+        k.sphere(0.5, "#b88b55", 0.9, 0.25, 0.4, 1, 0.5, 1, 1);
+        out.push(kitGeometry(k));
+      }
+      {
+        const k = K();
+        k.cyl(0.28, 0.32, 2.6, "#5f8d55", 0, 1.3, 0, 8);
+        for (const sx of [-1, 1]) {
+          k.cyl(0.16, 0.18, 0.7, "#5f8d55", sx * 0.45, 1.3 + (sx > 0 ? 0.3 : 0), 0, 7, 0, 0, Math.PI / 2);
+          k.cyl(0.16, 0.18, 0.9, "#6c9a5f", sx * 0.78, 1.7 + (sx > 0 ? 0.3 : 0), 0, 7);
+        }
+        k.sphere(0.12, "#f07fa0", 0, 2.65, 0, 1, 0.7, 1, 1);
+        k.sphere(0.45, "#c9a36b", 0.6, 0.15, -0.4, 1, 0.45, 1, 1);
+        out.push(kitGeometry(k));
+      }
+    } else if (biome === 2) {
+      for (const c1 of ["#3e6f78", "#4f7f86"]) {
+        const k = K();
+        k.cyl(0.15, 0.25, 1.4, "#5a4a3c", 0, 0.7, 0, 6);
+        for (let i = 0; i < 4; i++) {
+          k.cone(1.45 - i * 0.3, 1.4, c1, 0, 1.4 + i * 0.8, 0, 8);
+          k.cone(1.2 - i * 0.28, 0.5, "#f4fbff", 0, 1.88 + i * 0.8, 0, 8);
+        }
+        k.sphere(0.6, "#eef7fb", 0.7, 0.1, 0.3, 1.2, 0.4, 1, 1);
+        out.push(kitGeometry(k));
+      }
+    } else {
+      {
+        const k = K();
+        k.cyl(0.14, 0.3, 2.2, "#3a3046", 0, 1.1, 0, 6, 0, 0, 0.18);
+        for (const [x, y, rz] of [
+          [0.5, 2.3, -0.9],
+          [-0.45, 2.0, 0.8],
+          [0.1, 2.6, 0.2],
+        ])
+          k.cyl(0.05, 0.1, 1.1, "#3a3046", x, y, 0, 5, 0, 0, rz);
+        for (const [x, y] of [
+          [0.95, 2.75],
+          [-0.85, 2.35],
+          [0.15, 3.2],
+        ])
+          k.sphere(0.42, "#6b5a8f", x, y, 0, 1, 0.75, 1, 1);
+        out.push(kitGeometry(k));
+      }
+      {
+        const k = K();
+        for (let i = 0; i < 5; i++) {
+          const a = (i / 5) * Math.PI * 2;
+          k.add(new T.OctahedronGeometry(0.35), i % 2 ? "#c8a6ff" : "#9f7fe0", Math.cos(a) * 0.4, 0.8, Math.sin(a) * 0.4, 0, a, (i - 2) * 0.15, 0.7, 2.4 + (i % 3) * 0.5, 0.7, "glow");
+        }
+        k.sphere(0.8, "#4d4262", 0, 0.1, 0, 1.2, 0.45, 1.2, 1);
+        out.push(kitGeometry(k));
+      }
+    }
+    decorCache.set(biome, out);
+    return out;
+  }
+  const scatterCache = new Map();
+  function biomeScatter(biome) {
+    if (scatterCache.has(biome)) return scatterCache.get(biome);
+    const k = new M.Kit();
+    if (biome === 0) {
+      k.sphere(0.45, "#5f9a5c", 0, 0.25, 0, 1.2, 0.7, 1, 1).sphere(0.3, "#78ad66", 0.35, 0.3, 0.2, 1, 0.8, 1, 1);
+      for (let i = 0; i < 3; i++) k.sphere(0.07, ["#f2d36b", "#f0a3c0", "#ffffff"][i], Math.cos(i * 2) * 0.35, 0.55, Math.sin(i * 2) * 0.3, 1, 1, 1, 1);
+    } else if (biome === 1) {
+      k.sphere(0.35, "#b28452", 0, 0.12, 0, 1.3, 0.55, 1, 1).sphere(0.2, "#c99a5c", 0.4, 0.08, 0.25, 1, 0.6, 1, 1);
+    } else if (biome === 2) {
+      k.sphere(0.5, "#f3fafd", 0, 0.05, 0, 1.4, 0.4, 1.1, 1).add(new T.OctahedronGeometry(0.2), "#bfe8f5", 0.3, 0.35, 0, 0, 0, 0.3, 0.7, 1.6, 0.7);
+    } else {
+      k.sphere(0.35, "#4d4262", 0, 0.1, 0, 1.3, 0.5, 1, 1).add(new T.OctahedronGeometry(0.16), "#b89af0", 0.2, 0.35, 0, 0, 0, 0.2, 0.7, 2, 0.7);
+    }
+    const g = M.Kit.merge(k.layers.lit);
+    scatterCache.set(biome, g);
+    return g;
+  }
   function buildWilderness(seed) {
     for (const g of worldGroups) destroyGroup(g);
     worldGroups = [];
@@ -2766,7 +2890,11 @@
       g.userData.region = r.id;
       scene.add(g);
       worldGroups.push(g);
-      cyl(r.r + 1, r.r - 2, 3, b.ground, 0, -1.65, 0, g, 48);
+      cyl(r.r + 1, r.r - 2, 3, b.ground, 0, -1.65, 0, g, 48).material = new T.MeshStandardMaterial({
+        map: detailTexture,
+        color: b.ground,
+        roughness: 1,
+      });
       cyl(r.r - 2, r.r * 0.55, 13, b.rock, 0, -9.5, 0, g, 12);
       const center = cyl(4.2, 4.5, 0.14, "#adb3a1", 0, 0.01, 0, g, 32);
       const marker = mesh(
@@ -2778,31 +2906,57 @@
         g,
       );
       marker.rotation.x = Math.PI / 2;
-      const foliage = new T.InstancedMesh(
-          new T.ConeGeometry(r.biome === 0 ? 1.9 : 0.9, r.biome === 0 ? 4.3 : 2.9, r.biome === 0 ? 7 : 5),
-          mat(b.leaf),
-          r.decor.length,
-        ),
-        trunks = new T.InstancedMesh(new T.CylinderGeometry(0.15, 0.3, 2.4, 6), mat(b.rock), r.decor.length),
-        dummy = new T.Object3D();
+      // Biome vegetation: two instanced variants (lit + glow layers) per region.
+      const variants = biomeDecor(r.biome),
+        dummy = new T.Object3D(),
+        lists = variants.map(() => []);
       r.decor.forEach((d, i) => {
-        dummy.position.set(d.x, r.biome === 0 ? 3 * d.size : 1.4 * d.size, d.z);
-        dummy.rotation.set(0, d.angle, r.biome === 0 ? 0 : 0.12);
-        dummy.scale.setScalar(d.size);
-        dummy.updateMatrix();
-        foliage.setMatrixAt(i, dummy.matrix);
-        dummy.position.y = 1.1;
-        dummy.scale.set(1, 1, 1);
-        dummy.updateMatrix();
-        trunks.setMatrixAt(i, dummy.matrix);
+        lists[i % variants.length].push(d);
         const o = { x: r.x + d.x, z: r.z + d.z, r: 0.55 };
         obstacles.push(o);
         worldObstacles.push(o);
       });
-      foliage.castShadow = true;
-      foliage.receiveShadow = true;
-      trunks.castShadow = true;
-      g.add(foliage, trunks);
+      variants.forEach((v, vi) => {
+        const list = lists[vi];
+        if (!list.length) return;
+        for (const [geo, material] of [
+          [v.lit, decorMaterial],
+          [v.glow, M.glowMaterial()],
+        ]) {
+          if (!geo) continue;
+          const inst = new T.InstancedMesh(geo, material, list.length);
+          list.forEach((d, i) => {
+            dummy.position.set(d.x, 0, d.z);
+            dummy.rotation.set(0, d.angle, 0);
+            dummy.scale.setScalar(d.size);
+            dummy.updateMatrix();
+            inst.setMatrixAt(i, dummy.matrix);
+          });
+          inst.castShadow = material === decorMaterial;
+          inst.receiveShadow = true;
+          g.add(inst);
+        }
+      });
+      // Small scatter: bushes, stones, snow mounds or shards.
+      {
+        const sc = biomeScatter(r.biome),
+          rand2 = S.random(worldData.seed + r.id * 911),
+          inst = new T.InstancedMesh(sc, decorMaterial, 70);
+        let n = 0;
+        for (let i = 0; i < 160 && n < 70; i++) {
+          const x = (rand2() - 0.5) * r.r * 1.8,
+            z = (rand2() - 0.5) * r.r * 1.8;
+          if (Math.abs(x) < 3.2 || Math.abs(z) < 3.2 || Math.hypot(x, z) > r.r - 2.5) continue;
+          dummy.position.set(x, 0, z);
+          dummy.rotation.set(0, rand2() * 6.28, 0);
+          dummy.scale.setScalar(0.6 + rand2() * 0.8);
+          dummy.updateMatrix();
+          inst.setMatrixAt(n++, dummy.matrix);
+        }
+        inst.count = n;
+        inst.receiveShadow = true;
+        g.add(inst);
+      }
       const groundDetail = new T.InstancedMesh(new T.ConeGeometry(0.1, 0.45, 3), mat(b.rock), 220),
         rand = S.random(worldData.seed + r.id * 137);
       let count = 0;
@@ -3161,7 +3315,7 @@
   function drawAtlas() {
     const ctx = $("worldMap").getContext("2d"),
       sx = (x) => 270 + x * 2.05,
-      sy = (z) => 585 + z * 1.65;
+      sy = (z) => 510 + z * 1.35;
     ctx.fillStyle = "#112c33";
     ctx.fillRect(0, 0, 540, 660);
     ctx.strokeStyle = "#7d998f";
@@ -3175,11 +3329,14 @@
     ctx.beginPath();
     ctx.moveTo(sx(-68), sy(0));
     ctx.lineTo(sx(68), sy(0));
+    ctx.moveTo(sx(0), sy(30));
+    ctx.lineTo(sx(0), sy(50));
     ctx.stroke();
     const all = [
       { x: -68, z: 0, r: 28, name: "Ruínas", tier: 3, old: true },
       { x: 0, z: 0, r: 35, name: "Santuário", tier: 1, old: true },
       { x: 68, z: 0, r: 28, name: "Bambu", tier: 2, old: true },
+      { x: 0, z: 76, r: 31, name: "Cidade de Jade", tier: 1, old: true },
       ...worldData.regions,
     ];
     ctx.textAlign = "center";
@@ -3978,8 +4135,8 @@
     const px = ((Math.cos(a) / m + 1) * innerWidth) / 2,
       py = ((1 - Math.sin(a) / m) * innerHeight) / 2;
     compass.hidden = false;
-    compass.style.left = px + "px";
-    compass.style.top = py + "px";
+    compass.style.left = Math.min(innerWidth - 260, Math.max(120, px)) + "px";
+    compass.style.top = Math.min(innerHeight - 250, Math.max(150, py)) + "px";
     compass.firstChild.style.transform = "rotate(" + -a + "rad)";
     compass.lastChild.textContent = g.label + " · " + Math.round(d) + " m";
   }
@@ -4022,6 +4179,714 @@
       closeDialog();
       setTimeout(showEpilogue, 250);
     }
+  };
+  // v1.1: Cidade de Jade — the walled capital south of the sanctuary.
+  const CITY = { x: 0, z: 76, r: 31, wall: 27 };
+  const cityRand = S.random(77031);
+  const cityPick = (list) => list[Math.floor(cityRand() * list.length)];
+  const cityTorches = [];
+  // Painted flagstones for the streets.
+  const paveCanvas = document.createElement("canvas");
+  paveCanvas.width = paveCanvas.height = 1024;
+  {
+    const c = paveCanvas.getContext("2d");
+    c.fillStyle = "#8d846e";
+    c.fillRect(0, 0, 1024, 1024);
+    for (let y = 0; y < 1024; y += 64) {
+      const shift = (y / 64) % 2 ? 48 : 0;
+      for (let x = -96; x < 1024; x += 96) {
+        const v = 0.82 + cityRand() * 0.26;
+        c.fillStyle = "rgb(" + [204 * v, 192 * v, 165 * v].map(Math.round).join(",") + ")";
+        c.fillRect(x + shift + 3, y + 3, 90, 58);
+      }
+    }
+    c.globalAlpha = 0.12;
+    for (let i = 0; i < 2500; i++) {
+      c.fillStyle = i % 2 ? "#6e7a5c" : "#fff6e0";
+      c.fillRect(cityRand() * 1024, cityRand() * 1024, 2 + cityRand() * 3, 2);
+    }
+    c.globalAlpha = 1;
+  }
+  const paveTexture = new T.CanvasTexture(paveCanvas);
+  paveTexture.colorSpace = T.SRGBColorSpace;
+  paveTexture.wrapS = paveTexture.wrapT = T.RepeatWrapping;
+  paveTexture.repeat.set(4, 4);
+  paveTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  const cityRoot = new T.Group();
+  cityRoot.position.set(CITY.x, 0, CITY.z);
+  scene.add(cityRoot);
+  // Island body, grass rim and paved interior.
+  {
+    const land = cyl(CITY.r, CITY.r - 3, 3, "#7d9a6c", 0, -1.65, 0, cityRoot, 64);
+    land.material = new T.MeshStandardMaterial({ map: terrainTexture, color: "#c9dbb0", roughness: 1 });
+    cyl(CITY.r - 3, 15, 15, "#6f8780", 0, -10, 0, cityRoot, 18);
+    const pave = mesh(
+      new T.CircleGeometry(CITY.wall - 0.3, 64),
+      new T.MeshStandardMaterial({ map: paveTexture, roughness: 0.95 }),
+      0,
+      0.03,
+      0,
+      cityRoot,
+    );
+    pave.rotation.x = -Math.PI / 2;
+  }
+  const worldOf = (lx, lz) => [CITY.x + lx, CITY.z + lz];
+  const cityObstacle = (lx, lz, r) => obstacle(CITY.x + lx, CITY.z + lz, r);
+  // Upturned Chinese gable roof added to a Kit; ridge runs along local x.
+  function gableRoof(k, w, d, y, color, ridge = "#d8b56a") {
+    const slope = 0.52,
+      half = d / 2 + 0.55,
+      len = half / Math.cos(slope);
+    for (const side of [-1, 1])
+      k.box(w + 1.1, 0.16, len, color, 0, y + Math.sin(slope) * len * 0.5, side * Math.cos(slope) * len * 0.5, side * slope);
+    k.box(w + 1.3, 0.22, 0.28, M.shade(color, 0.7), 0, y + Math.sin(slope) * len, 0);
+    for (const sx of [-1, 1]) {
+      k.cone(0.14, 0.7, ridge, sx * (w / 2 + 0.75), y + Math.sin(slope) * len + 0.25, 0, 5, 0, 0, sx * -0.6);
+      for (const sz of [-1, 1])
+        k.cone(0.09, 0.55, M.shade(color, 0.8), sx * (w / 2 + 0.6), y + 0.05, sz * (half + 0.05), 5, sz * 0.9, 0, sx * -0.9);
+    }
+    // Tile ribs.
+    for (let i = -Math.floor(w / 0.8) / 2; i <= Math.floor(w / 0.8) / 2; i++)
+      for (const side of [-1, 1])
+        k.box(0.07, 0.05, len, M.shade(color, 1.18), i * 0.8, y + Math.sin(slope) * len * 0.5 + 0.1, side * Math.cos(slope) * len * 0.5, side * slope);
+  }
+  const WALLS = ["#efe6cf", "#e9dcc0", "#f3ecdc", "#e2d3b5"],
+    ROOFS = ["#3f6e66", "#4d5f73", "#8c3f3a", "#55705a", "#3c4d5c"],
+    WOOD = ["#7a4a36", "#5d3b2e", "#8f5a3c"];
+  function cityHouse(lx, lz, rot, w, d, floors = 1) {
+    const g = M.group(cityRoot, lx, 0, lz);
+    g.rotation.y = rot;
+    const k = new M.Kit(),
+      wall = cityPick(WALLS),
+      roofC = cityPick(ROOFS),
+      wood = cityPick(WOOD),
+      h = 2.4;
+    k.box(w + 0.6, 0.35, d + 0.6, "#a7a796", 0, 0.17, 0);
+    for (let f = 0; f < floors; f++) {
+      const y0 = 0.35 + f * (h + 0.35),
+        fw = w - f * 0.6,
+        fd = d - f * 0.5;
+      k.box(fw, h, fd, wall, 0, y0 + h / 2, 0);
+      // Timber frame.
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.box(0.2, h, 0.2, wood, (sx * fw) / 2, y0 + h / 2, (sz * fd) / 2);
+      k.box(fw + 0.1, 0.16, 0.16, wood, 0, y0 + h - 0.08, fd / 2 + 0.02);
+      k.box(fw + 0.1, 0.16, 0.16, wood, 0, y0 + 0.1, fd / 2 + 0.02);
+      // Windows with lattice and a door on the ground floor.
+      const wins = Math.max(1, Math.floor(fw / 1.6));
+      for (let i = 0; i < wins; i++) {
+        const x = -fw / 2 + (fw / wins) * (i + 0.5);
+        if (f === 0 && i === Math.floor(wins / 2)) {
+          k.box(0.95, 1.65, 0.06, "#4a3127", x, y0 + 0.83, fd / 2 + 0.03);
+          k.box(1.15, 0.12, 0.1, wood, x, y0 + 1.7, fd / 2 + 0.05);
+          continue;
+        }
+        k.box(0.8, 0.75, 0.05, "#3b4e52", x, y0 + 1.35, fd / 2 + 0.03);
+        k.box(0.8, 0.75, 0.05, "#f5d89a", x, y0 + 1.35, fd / 2 + 0.035, 0, 0, 0, "glow");
+        for (let j = -1; j <= 1; j++) k.box(0.04, 0.78, 0.07, wood, x + j * 0.26, y0 + 1.35, fd / 2 + 0.05);
+        k.box(0.86, 0.06, 0.08, wood, x, y0 + 1.35, fd / 2 + 0.05);
+      }
+      gableRoof(k, fw, fd, y0 + h, roofC);
+    }
+    // A shop sign or hanging lantern by the door.
+    k.sphere(0.2, "#e2473a", w / 2 - 0.4, 2.2, d / 2 + 0.45, 1, 1.25, 1, 1);
+    k.sphere(0.12, "#ffcf7a", w / 2 - 0.4, 2.2, d / 2 + 0.45, 1, 1, 1, 1, "glow");
+    const parts = k.build(g, M.toon(), 0);
+    cameraOccluders.push(parts.mesh);
+    const [wx, wz] = worldOf(lx, lz);
+    const reach = Math.max(w, d) / 2 + 0.3;
+    for (let t = -1; t <= 1; t++) {
+      const ox = Math.cos(rot) * t * (w / 3),
+        oz = -Math.sin(rot) * t * (w / 3);
+      obstacle(wx + ox, wz + oz, Math.min(w, d) / 2 + 0.25);
+    }
+    void reach;
+    return g;
+  }
+  // Wall ring with crenellations and towers; the north gate faces the sanctuary.
+  {
+    const k = new M.Kit(),
+      seg = 72,
+      gapHalf = 0.13;
+    for (let i = 0; i < seg; i++) {
+      const a = (i / seg) * Math.PI * 2,
+        rel = Math.atan2(Math.sin(a + Math.PI / 2), Math.cos(a + Math.PI / 2));
+      if (Math.abs(rel) < gapHalf) continue;
+      const x = Math.cos(a) * CITY.wall,
+        z = Math.sin(a) * CITY.wall,
+        len = ((Math.PI * 2 * CITY.wall) / seg) * 1.04;
+      k.box(len, 3, 1.1, i % 2 ? "#d9d0b8" : "#d3c9af", x, 1.5, z, 0, -a + Math.PI / 2, 0);
+      k.box(len * 1.02, 0.25, 1.4, "#a99a79", x, 3.05, z, 0, -a + Math.PI / 2, 0);
+      if (i % 2 === 0) k.box(len * 0.45, 0.55, 1.2, "#cfc4a8", x, 3.45, z, 0, -a + Math.PI / 2, 0);
+      k.box(len, 0.5, 1.25, "#9a9b88", x, 0.25, z, 0, -a + Math.PI / 2, 0);
+      obstacle(CITY.x + x, CITY.z + z, 1.35);
+    }
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2 + Math.PI / 8,
+        x = Math.cos(a) * CITY.wall,
+        z = Math.sin(a) * CITY.wall;
+      k.cyl(1.9, 2.1, 5, "#ddd3ba", x, 2.5, z, 10);
+      k.cyl(2.2, 2.2, 0.3, "#a99a79", x, 5.1, z, 10);
+      k.cone(2.8, 1.8, cityPick(ROOFS), x, 6.1, z, 10);
+      k.sphere(0.2, "#d9b86a", x, 7.1, z);
+      obstacle(CITY.x + x, CITY.z + z, 2.3);
+    }
+    const walls = k.build(cityRoot, M.toon(), 0);
+    walls.mesh.receiveShadow = true;
+    // Gatehouse (its own mesh so the camera can avoid clipping through it).
+    for (const sx of [-1, 1]) {
+      k.box(2.2, 6, 2.4, "#ddd3ba", sx * 4.2, 3, -CITY.wall);
+      k.box(2.6, 0.3, 2.8, "#a99a79", sx * 4.2, 6.1, -CITY.wall);
+      k.cyl(0.32, 0.38, 5.2, "#a33f34", sx * 2.9, 2.6, -CITY.wall - 1.3, 8);
+      obstacle(CITY.x + sx * 4.2, CITY.z - CITY.wall, 1.6);
+    }
+    k.box(7.4, 0.45, 1.1, "#8b3a31", 0, 5.4, -CITY.wall - 1.3);
+    k.box(2.2, 0.9, 0.12, "#244a43", 0, 4.6, -CITY.wall - 1.4);
+    k.box(1.9, 0.6, 0.06, "#e0c27a", 0, 4.6, -CITY.wall - 1.47, 0, 0, 0, "glow");
+    gableRoof(k, 9, 3, 6.2, "#3f6e66");
+    cameraOccluders.push(k.build(cityRoot, M.toon(), 0).mesh);
+    const sign = label("Cidade de Jade", "#fff0be");
+    sign.material.depthTest = true;
+    sign.scale.set(5, 0.8, 1);
+    sign.position.set(0, 8.4, -CITY.wall - 1.5);
+    cityRoot.add(sign);
+  }
+  // Bridge from the sanctuary's south edge to the gate.
+  {
+    const k = new M.Kit();
+    const z0 = 33.5,
+      z1 = CITY.z - CITY.wall - 2;
+    for (let z = z0; z < z1; z += 1.2) {
+      k.box(5.2, 0.22, 1.1, (Math.round(z * 10) % 3) ? "#b7ab90" : "#a99f86", 0, 0.02, z);
+    }
+    for (const side of [-1, 1]) {
+      k.box(0.16, 0.16, z1 - z0, "#b9a778", side * 2.6, 1.1, (z0 + z1) / 2);
+      for (let z = z0; z <= z1; z += 3) k.cyl(0.12, 0.16, 1.25, "#7f7566", side * 2.6, 0.55, z, 6);
+    }
+    k.build(scene, M.toon(), 0);
+    for (const z of [36, 44]) cityTorches.push([3.2, z]);
+  }
+  // Central plaza with a jade fountain.
+  {
+    const k = new M.Kit();
+    k.cyl(7.5, 7.5, 0.08, "#cfc6ac", 0, 0.06, 0, 48);
+    k.torus(7.3, 0.08, "#a1957a", 0, 0.1, 0, Math.PI / 2);
+    k.torus(5.2, 0.06, "#b3aa90", 0, 0.1, 0, Math.PI / 2);
+    k.cyl(3, 3.2, 0.7, "#d9d2bd", 0, 0.35, 0, 24);
+    k.cyl(2.7, 2.7, 0.1, "#57a6a0", 0, 0.66, 0, 24);
+    k.cyl(0.55, 0.75, 2.1, "#bfb59a", 0, 1.4, 0, 10);
+    k.cyl(1.1, 1.1, 0.25, "#d9d2bd", 0, 2.5, 0, 16);
+    k.add(new T.OctahedronGeometry(0.55), "#7fe3c4", 0, 3.3, 0, 0, 0, 0, 1, 1.4, 1, "glow");
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
+      k.sphere(0.32, "#d8b86a", Math.cos(a) * 1.1, 2.75, Math.sin(a) * 1.1, 1, 0.8, 1);
+    }
+    k.build(cityRoot, M.toon(), 0);
+    cityObstacle(0, 0, 3.4);
+    const spray = [];
+    for (let i = 0; i < 4; i++) {
+      const s = new T.Mesh(
+        new T.TorusGeometry(0.9 + i * 0.5, 0.03, 4, 32),
+        new T.MeshBasicMaterial({ color: "#d8fff4", transparent: true, opacity: 0.5 }),
+      );
+      s.rotation.x = Math.PI / 2;
+      s.position.y = 0.72;
+      cityRoot.add(s);
+      spray.push(s);
+    }
+    cityRoot.userData.spray = spray;
+  }
+  // The five-tier Pagoda of Dawn, landmark of the capital.
+  {
+    const g = M.group(cityRoot, 0, 0, 17);
+    const k = new M.Kit();
+    k.box(11, 0.5, 9, "#a7a796", 0, 0.25, 0);
+    k.box(9.6, 0.4, 7.8, "#cfc8b0", 0, 0.7, 0);
+    for (let i = 0; i < 5; i++) k.box(3.4, 0.16, 0.9, "#c8c2a8", 0, 0.08 + i * 0.16, -4.7 - i * 0.45 + 1.8);
+    let y = 0.9;
+    for (let i = 0; i < 5; i++) {
+      const w = 7 - i * 1.15,
+        h = i === 0 ? 3 : 2.1;
+      k.box(w, h, w * 0.82, i % 2 ? "#efe6cf" : "#e8dcc0", 0, y + h / 2, 0);
+      for (const sx of [-1, 1])
+        for (const sz of [-1, 1]) k.cyl(0.16, 0.2, h, "#a33f34", (sx * w) / 2, y + h / 2, (sz * w * 0.82) / 2, 8);
+      k.box(w * 0.5, h * 0.55, 0.06, "#f6d08b", 0, y + h * 0.5, (w * 0.82) / 2 + 0.03, 0, 0, 0, "glow");
+      gableRoof(k, w, w * 0.82, y + h, i % 2 ? "#3f6e66" : "#2f5b56");
+      y += h + 1.0;
+    }
+    k.cyl(0.08, 0.18, 2.6, "#d9b86a", 0, y + 0.6, 0, 8);
+    for (let i = 0; i < 4; i++) k.torus(0.3 - i * 0.05, 0.04, "#e0c27a", 0, y + 0.2 + i * 0.4, 0, Math.PI / 2);
+    k.sphere(0.3, "#ffe39a", 0, y + 2.1, 0, 1, 1, 1, 2, "glow");
+    const parts = k.build(g, M.toon(), 0);
+    cameraOccluders.push(parts.mesh);
+    cityObstacle(0, 17, 5.6);
+    for (const sx of [-1, 1]) cityObstacle(sx * 3.5, 17, 3.6);
+    cityTorches.push(worldOf(-3, 11.2), worldOf(3, 11.2));
+  }
+  // Houses along the streets.
+  const cityHouses = [];
+  for (let gx = -21; gx <= 21; gx += 6.5)
+    for (let gz = -21; gz <= 21; gz += 6.5) {
+      const d = Math.hypot(gx, gz);
+      if (d > 21.5 || Math.abs(gx) < 5 || d < 11) continue;
+      if (Math.abs(gx) < 9 && gz > 9) continue; // pagoda court
+      if (gx > 5 && gx < 17 && gz > -6 && gz < 8) continue; // market
+      if (gx < -5 && gx > -17 && gz > -6 && gz < 8) continue; // garden
+      const w = 3.6 + cityRand() * 1.4,
+        dd = 3 + cityRand() * 0.8,
+        rot = gx < 0 ? Math.PI / 2 : -Math.PI / 2,
+        x = gx + (cityRand() - 0.5) * 0.6,
+        z = gz + (cityRand() - 0.5) * 0.6;
+      cityHouses.push(cityHouse(x, z, rot, w, dd, cityRand() < 0.35 ? 2 : 1));
+    }
+  // Market stalls with awnings and goods.
+  {
+    const AWN = ["#d2473b", "#e4b547", "#3d8a7c", "#7d5bb0", "#e07a3f", "#4f79b5"];
+    let n = 0;
+    for (const lz of [-3, 4])
+      for (const lx of [8, 11.5, 15]) {
+        const g = M.group(cityRoot, lx, 0, lz);
+        g.rotation.y = lz < 0 ? 0 : Math.PI;
+        const k = new M.Kit(),
+          c = AWN[n++ % AWN.length];
+        k.box(2.4, 0.85, 1.2, "#8c5c3d", 0, 0.45, 0);
+        k.box(2.5, 0.08, 1.3, "#b27b52", 0, 0.9, 0);
+        for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.cyl(0.05, 0.05, 2.2, "#6b4630", sx * 1.15, 1.1, sz * 0.6, 5);
+        for (let i = 0; i < 5; i++)
+          k.box(0.52, 0.06, 1.8, i % 2 ? "#f4ead2" : c, -1.04 + i * 0.52, 2.15, -0.2, 0.35, 0, 0);
+        for (let i = 0; i < 6; i++) {
+          const goods = ["#e2563d", "#f1c14b", "#8fbf5a", "#d98fb7", "#f3e3b5", "#7fc6e3"];
+          k.sphere(0.16, goods[(i + n) % goods.length], -0.9 + i * 0.36, 1.06, 0.15, 1, 0.8, 1, 1);
+        }
+        k.box(0.6, 0.35, 0.4, "#c69a5b", 0.6, 1.1, -0.3);
+        k.build(g, M.toon(), 0.02);
+        cityObstacle(lx, lz, 1.35);
+      }
+  }
+  // Garden: pond, stones and blossom trees west of the plaza.
+  {
+    const k = new M.Kit();
+    k.cyl(4.6, 4.6, 0.06, "#7fa06b", -11, 0.05, 1, 32);
+    k.cyl(2.6, 2.6, 0.08, "#4f9b98", -11, 0.08, 1, 28);
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2;
+      k.sphere(0.38 + cityRand() * 0.25, "#a2ada0", -11 + Math.cos(a) * 2.9, 0.15, 1 + Math.sin(a) * 2.9, 1, 0.6, 1, 1);
+    }
+    for (let i = 0; i < 6; i++) k.cyl(0.4, 0.4, 0.03, "#5f9a6d", -11 + Math.cos(i) * 1.4, 0.14, 1 + Math.sin(i * 1.7) * 1.2, 10);
+    k.build(cityRoot, M.toon(), 0);
+    cityObstacle(-11, 1, 2.7);
+  }
+  for (const [lx, lz, pink] of [
+    [-14, -5, true],
+    [-8, 6, true],
+    [-15, 6, false],
+    [7, -9, true],
+    [-7, -9, true],
+    [9, 11, false],
+    [-9, 11, false],
+  ]) {
+    const [wx, wz] = worldOf(lx, lz);
+    tree(wx, wz, 0.8, pink);
+  }
+  // Lantern strings across the avenue.
+  {
+    const k = new M.Kit();
+    for (const lz of [-21, -16, -11]) {
+      for (const sx of [-1, 1]) k.cyl(0.08, 0.1, 4.2, "#6b4630", sx * 2.9, 2.1, lz, 6);
+      k.cyl(0.02, 0.02, 5.8, "#3a2d26", 0, 4.0, lz, 4, 0, 0, Math.PI / 2);
+      for (let i = 0; i < 5; i++) {
+        const x = -2.4 + i * 1.2,
+          y = 3.8 - Math.sin((i / 4) * Math.PI) * 0.4;
+        k.sphere(0.2, i % 2 ? "#e2473a" : "#f0a33a", x, y, lz, 1, 1.25, 1, 1);
+        k.sphere(0.1, "#ffd98f", x, y, lz, 1, 1, 1, 1, "glow");
+      }
+      for (const sx of [-1, 1]) cityObstacle(sx * 2.9, lz, 0.25);
+    }
+    k.build(cityRoot, M.toon(), 0);
+  }
+  // A sky ship moored beyond the eastern wall.
+  const skyShip = M.group(scene, CITY.x + CITY.r + 6, 3, CITY.z + 4);
+  {
+    const k = new M.Kit();
+    k.lathe(
+      [
+        [0, -1.2],
+        [1.3, -0.9],
+        [1.9, -0.1],
+        [2.0, 0.6],
+        [0, 0.6],
+      ],
+      "#8b5a3c",
+      0,
+      0,
+      0,
+      12,
+      1,
+      1,
+      3.2,
+    );
+    k.box(3.4, 0.15, 11.5, "#b78a5c", 0, 0.62, 0);
+    k.box(2.4, 1.4, 2.6, "#e8dcc0", 0, 1.35, -3.2);
+    gableRoof(k, 2.4, 2.6, 2.05, "#8c3f3a");
+    k.cyl(0.14, 0.18, 8, "#6b4630", 0, 4.6, 1, 8);
+    k.box(0.12, 0.12, 4.2, "#6b4630", 0, 7.6, 1);
+    k.cone(0.4, 1.4, "#d8b86a", 0, 0.4, 6.6, 6, Math.PI / 2 + 0.25);
+    for (const sx of [-1, 1]) {
+      k.box(0.08, 0.5, 11, "#d0b07a", sx * 1.7, 1.0, 0);
+      k.box(3, 0.08, 1.4, "#c9e6f0", sx * 3.1, 0.2, 0.5, 0, 0, sx * -0.35);
+    }
+    k.sphere(0.25, "#ffcf7a", 0, 2.2, -4.6, 1, 1.2, 1, 1, "glow");
+    k.build(skyShip, M.toon(), 0.03);
+    const sail = new T.Mesh(
+      new T.PlaneGeometry(4, 5.4, 6, 6),
+      new T.MeshToonMaterial({ color: "#f2e6c8", side: T.DoubleSide, gradientMap: null }),
+    );
+    sail.position.set(0, 4.9, 1.1);
+    sail.rotation.y = Math.PI / 2;
+    sail.castShadow = true;
+    skyShip.add(sail);
+    skyShip.rotation.y = 0.15;
+    skyShip.userData.sail = sail;
+  }
+  // Festival lanterns for the city quest; lit state lives in journey.cityLanterns.
+  const festivalLanterns = [
+    [0, -7.8],
+    [-3.4, -23],
+    [8.5, 8],
+    [-17.5, 2],
+    [15, -9.5],
+  ].map(([lx, lz], id) => {
+    const g = M.group(cityRoot, lx, 0, lz);
+    const k = new M.Kit();
+    k.cyl(0.1, 0.14, 2.6, "#5d3b2e", 0, 1.3, 0, 6);
+    k.box(1.1, 0.1, 0.1, "#5d3b2e", 0.4, 2.55, 0);
+    k.cyl(0.36, 0.36, 0.08, "#2f2b28", 0.8, 2.12, 0, 10);
+    k.cyl(0.36, 0.36, 0.08, "#2f2b28", 0.8, 1.4, 0, 10);
+    k.build(g, M.toon(), 0.02);
+    const shellMat = new T.MeshToonMaterial({ color: "#8e3b35", emissive: "#000000" });
+    const shell = new T.Mesh(new T.CylinderGeometry(0.42, 0.42, 0.7, 12), shellMat);
+    shell.position.set(0.8, 1.76, 0);
+    shell.scale.set(1, 1, 1);
+    g.add(shell);
+    const flame = new T.Mesh(
+      new T.IcosahedronGeometry(0.16, 1),
+      new T.MeshBasicMaterial({ color: "#ffd27a", transparent: true, opacity: 0 }),
+    );
+    flame.position.set(0.8, 1.76, 0);
+    g.add(flame);
+    const halo = ring(1.1, "#ffd27a", 0, 0, 0.08);
+    scene.remove(halo);
+    halo.position.set(0, 0.08, 0);
+    g.add(halo);
+    cityObstacle(lx, lz, 0.3);
+    return { id, g, shellMat, flame, halo, x: CITY.x + lx, z: CITY.z + lz };
+  });
+  function refreshLanterns() {
+    const lit = journey?.cityLanterns || [];
+    for (const l of festivalLanterns) {
+      const on = lit.includes(l.id);
+      l.shellMat.color.set(on ? "#ff6a4a" : "#8e3b35");
+      l.shellMat.emissive.set(on ? "#ff7a3a" : "#000000");
+      l.shellMat.emissiveIntensity = on ? 0.9 : 0;
+      l.flame.material.opacity = on ? 0.95 : 0;
+      l.halo.visible = !on && questStates.lanterns === "active";
+    }
+  }
+  // Relics hidden in the original three islands.
+  const relicSpots = [
+    [24, 3],
+    [69, 20],
+    [-58, 19],
+  ].map(([x, z], id) => {
+    const g = M.group(scene, x, 0, z);
+    const k = new M.Kit();
+    k.cyl(0.7, 0.85, 0.35, "#9c917a", 0, 0.17, 0, 8);
+    k.build(g, M.toon(), 0.02);
+    const relic = M.group(g, 0, 1.5, 0);
+    const rk = new M.Kit();
+    rk.cyl(0.45, 0.45, 0.1, "#c99b45", 0, 0, 0, 16, Math.PI / 2);
+    rk.torus(0.45, 0.06, "#e8c26a", 0, 0, 0.03);
+    rk.cyl(0.25, 0.25, 0.04, "#9fe8d8", 0, 0, 0.06, 12, Math.PI / 2, 0, 0, "glow");
+    rk.build(relic, M.toon(), 0.02);
+    const beam = new T.Mesh(
+      new T.CylinderGeometry(0.25, 0.5, 9, 12, 1, true),
+      new T.MeshBasicMaterial({ color: "#ffe08a", transparent: true, opacity: 0.16, depthWrite: false, blending: T.AdditiveBlending }),
+    );
+    beam.position.y = 4.5;
+    g.add(beam);
+    obstacle(x, z, 0.6);
+    return { id, g, relic, beam, x, z };
+  });
+  function refreshRelics() {
+    const found = journey?.relics || [];
+    for (const r of relicSpots) r.g.visible = !found.includes(r.id) && questStates.relics === "active";
+  }
+  // City inhabitants.
+  addNPC("lian", "Lian", "Governadora", 3.5, CITY.z - 9.5, "#b8434a", {
+    hairStyle: "long",
+    hair: "#1f1a1d",
+    hat: "band",
+    trim: "#f0cf7d",
+    inner: "#f6e9d2",
+  });
+  addNPC("kai", "Kai", "Antiquário", 9.8, CITY.z + 0.6, "#5d6f8f", {
+    hairStyle: "bald",
+    hair: "#9b9b9b",
+    beard: "#c9c9c9",
+    hat: "scholar",
+  });
+  addNPC("wei", "Capitão Wei", "Guarda da capital", 5, CITY.z - CITY.wall + 4, "#5b6b7a", {
+    hairStyle: "short",
+    hair: "#2a2622",
+    skin: "#d9ad86",
+  });
+  {
+    const wei = npcs.find((n) => n.id === "wei").g;
+    M.setClassLook(wei, "guardian", "#5b6b7a");
+  }
+  Object.assign(npcLines, {
+    lian: "Bem-vindo à Cidade de Jade, a capital que flutua ao sul do santuário. Desde que a névoa chegou, as lanternas do festival se apagaram. Reacenda-as e o povo voltará a sorrir.",
+    kai: "Coleciono histórias que cabem na palma da mão. As relíquias da antiga corte se espalharam pelas três ilhas do vale. Traga-as e eu as guardarei para sempre.",
+    wei: "A muralha protege a cidade, mas as caravanas dependem das pontes do norte. Um viajante com a sua coragem faria a diferença na patrulha.",
+  });
+  // Gate guards and walking citizens.
+  for (const sx of [-1, 1]) {
+    const gd = human({ robe: "#5b6b7a", hairStyle: "short", hair: "#2a2622", skin: cityPick(M.SKIN) });
+    M.setClassLook(gd, "guardian", "#5b6b7a");
+    gd.position.set(sx * 3.8, 0, CITY.z - CITY.wall + 2.5);
+    gd.rotation.y = Math.PI;
+    obstacle(gd.position.x, gd.position.z, 0.5);
+  }
+  const CITY_PATHS = [
+    [0, -24],
+    [0, -14],
+    [0, -9],
+    [6, -6],
+    [9, 0.5],
+    [6, 7],
+    [0, 9.5],
+    [-6, 7],
+    [-9, -4],
+    [-6, -7],
+    [-4.5, -18],
+    [4.5, -18],
+    [-16, -12],
+    [16, -12],
+    [17, 3],
+    [-18, -2],
+  ];
+  const citizens = [];
+  for (let i = 0; i < 16; i++) {
+    const child = i % 5 === 4;
+    const c = human({
+      robe: cityPick(["#c45a4c", "#5f8f7a", "#d9a54f", "#7a6aa8", "#4f79b5", "#b9806a", "#8aa05a", "#d07a9a"]),
+      hair: cityPick(["#2a2622", "#4a3328", "#1f1b2a", "#6b4a35", "#bdb9b0"]),
+      hairStyle: cityPick(["bun", "short", "long", "twin", "short"]),
+      hat: cityPick([null, null, "straw", "band", null]),
+      skin: cityPick(M.SKIN),
+      apron: cityRand() < 0.2 ? "#7b5a3e" : null,
+      scale: child ? 0.68 : 0.94 + cityRand() * 0.1,
+    });
+    c.userData.sword.visible = false;
+    const start = CITY_PATHS[i % CITY_PATHS.length];
+    c.position.set(CITY.x + start[0], 0, CITY.z + start[1]);
+    citizens.push({ g: c, target: Math.floor(cityRand() * CITY_PATHS.length), speed: child ? 2.2 : 1.3 + cityRand() * 0.4, wait: cityRand() * 3 });
+  }
+  function updateCity(dt) {
+    const near = Math.hypot(player.position.x - CITY.x, player.position.z - CITY.z) < 75;
+    cityRoot.visible = true;
+    for (const c of citizens) c.g.visible = near;
+    skyShip.position.y = 3 + Math.sin(time * 0.7) * 0.35;
+    skyShip.rotation.z = Math.sin(time * 0.5) * 0.03;
+    const sp = cityRoot.userData.spray;
+    sp.forEach((r, i) => {
+      const p = (time * 0.35 + i / sp.length) % 1;
+      r.scale.setScalar(0.6 + p * 1.2);
+      r.material.opacity = (1 - p) * 0.5;
+    });
+    for (const l of festivalLanterns) if (l.flame.material.opacity > 0) l.flame.scale.setScalar(1 + Math.sin(time * 9 + l.id) * 0.15);
+    for (const r of relicSpots)
+      if (r.g.visible) {
+        r.relic.rotation.y = time * 1.4;
+        r.relic.position.y = 1.5 + Math.sin(time * 2 + r.id) * 0.15;
+      }
+    if (!near || !running) return;
+    for (const c of citizens) {
+      if (c.wait > 0) {
+        c.wait -= dt;
+        c.g.userData.arms.forEach((a) => (a.rotation.x *= 0.9));
+        continue;
+      }
+      const [tx, tz] = CITY_PATHS[c.target],
+        dx = CITY.x + tx - c.g.position.x,
+        dz = CITY.z + tz - c.g.position.z,
+        d = Math.hypot(dx, dz);
+      if (d < 0.4) {
+        c.target = Math.floor(cityRand() * CITY_PATHS.length);
+        c.wait = 1 + cityRand() * 4;
+        continue;
+      }
+      // Step aside around the player instead of walking through them.
+      const px = player.position.x - c.g.position.x,
+        pz = player.position.z - c.g.position.z;
+      if (Math.hypot(px, pz) < 1.1) {
+        c.wait = 0.6;
+        continue;
+      }
+      c.g.position.x += (dx / d) * c.speed * dt;
+      c.g.position.z += (dz / d) * c.speed * dt;
+      c.g.rotation.y = Math.atan2(dx, dz);
+      c.g.userData.arms.forEach((a, i) => (a.rotation.x = Math.sin(time * 7 * (c.speed / 1.4) + i * Math.PI) * 0.35));
+    }
+  }
+  let cityLast = performance.now();
+  (function cityLoop(now = performance.now()) {
+    requestAnimationFrame(cityLoop);
+    const dt = Math.min(0.05, (now - cityLast) / 1000);
+    cityLast = now;
+    updateCity(running ? dt : 0);
+  })();
+  // Walkable space, names, maps, torches and travel for the capital.
+  const inWorldV10 = inWorld;
+  inWorld = function (x, z) {
+    return (
+      inWorldV10(x, z) ||
+      Math.hypot(x - CITY.x, z - CITY.z) <= CITY.wall - 0.6 ||
+      (Math.abs(x - CITY.x) < 2.35 && z > 33 && z < CITY.z - CITY.wall + 1)
+    );
+  };
+  const regionNameV10 = regionName;
+  regionName = function () {
+    const d = Math.hypot(player.position.x - CITY.x, player.position.z - CITY.z);
+    if (d < CITY.wall) return "Cidade de Jade";
+    if (player.position.z > 34 && Math.abs(player.position.x) < 3) return "Ponte da Capital";
+    return regionNameV10();
+  };
+  cityTorches.push(worldOf(-4.5, -24), worldOf(4.5, -24), worldOf(-4.5, -3), worldOf(4.5, -3), worldOf(-8, 9), worldOf(8, 9));
+  const buildWildernessV10 = buildWilderness;
+  buildWilderness = function (seed) {
+    buildWildernessV10(seed);
+    worldData.extraTorches = cityTorches;
+  };
+  const minimapV10 = minimap;
+  minimap = function () {
+    minimapV10();
+    // Overlay the capital when it is in range of the local map.
+    const scale = 1.18,
+      x = 85 + (CITY.x - player.position.x) * scale,
+      z = 85 + (CITY.z - player.position.z) * scale;
+    if (Math.hypot(x - 85, z - 85) > 85 + CITY.r * scale) return;
+    map.save();
+    map.beginPath();
+    map.arc(85, 85, 85, 0, 7);
+    map.clip();
+    map.fillStyle = "#adb18b";
+    map.fillRect(85 + (-2.4 - player.position.x) * scale, 85 + (33 - player.position.z) * scale, 4.8 * scale, 16 * scale);
+    map.fillStyle = "#7d9a6c";
+    map.beginPath();
+    map.arc(x, z, CITY.r * scale, 0, 7);
+    map.fill();
+    map.fillStyle = "#cdbf9b";
+    map.beginPath();
+    map.arc(x, z, CITY.wall * scale, 0, 7);
+    map.fill();
+    map.fillStyle = "#8a6b5a";
+    map.fillRect(x - 3, z + 17 * scale - 3, 6, 6);
+    map.fillStyle = "#ffdf9c";
+    for (const n of npcs.filter((n) => n.g.position.z > 45)) map.fillRect(85 + (n.g.position.x - player.position.x) * scale - 2, 85 + (n.g.position.z - player.position.z) * scale - 2, 4, 4);
+    map.fillStyle = "#fff3b6";
+    map.beginPath();
+    map.arc(85, 85, 4, 0, 7);
+    map.fill();
+    map.restore();
+  };
+  // Lanterns, relics and quest progress.
+  const progressV10 = questProgress;
+  questProgress = function (id) {
+    if (id === "lanterns") return journey.cityLanterns.length;
+    if (id === "relics") return journey.relics.length;
+    if (id === "patrol") return journey.frontierKills;
+    return progressV10(id);
+  };
+  const objectiveTargetV10 = objectiveTarget;
+  objectiveTarget = function (id) {
+    const q = QUESTS[id];
+    if (questProgress(id) < q.goal) {
+      const near = (list) =>
+        list.sort((a, b) => Math.hypot(a.x - player.position.x, a.z - player.position.z) - Math.hypot(b.x - player.position.x, b.z - player.position.z))[0];
+      if (id === "lanterns") {
+        const l = near(festivalLanterns.filter((l) => !journey.cityLanterns.includes(l.id)));
+        if (l) return new T.Vector3(l.x, 0, l.z);
+      }
+      if (id === "relics") {
+        const r = near(relicSpots.filter((r) => !journey.relics.includes(r.id)));
+        if (r) return new T.Vector3(r.x, 0, r.z);
+      }
+      if (id === "patrol") return objectiveTargetV10("hunt");
+    }
+    return objectiveTargetV10(id);
+  };
+  function nearestCityThing() {
+    const p = player.position;
+    if (questStates.lanterns === "active") {
+      const l = festivalLanterns.find((l) => !journey.cityLanterns.includes(l.id) && Math.hypot(l.x - p.x, l.z - p.z) < 3);
+      if (l) return { kind: "lantern", l };
+    }
+    if (questStates.relics === "active") {
+      const r = relicSpots.find((r) => !journey.relics.includes(r.id) && Math.hypot(r.x - p.x, r.z - p.z) < 3);
+      if (r) return { kind: "relic", r };
+    }
+    return null;
+  }
+  const interactV10 = interact;
+  interact = function () {
+    const near = npcs.some((n) => player.position.distanceTo(n.g.position) < 4.5);
+    const thing = near ? null : nearestCityThing();
+    if (!thing) {
+      interactV10();
+      return;
+    }
+    if (thing.kind === "lantern") {
+      journey.cityLanterns.push(thing.l.id);
+      burst(thing.l.x, thing.l.z, "#ffcf7a", 26, 1.8);
+      toast("Lanterna acesa · " + journey.cityLanterns.length + " / 5");
+      refreshLanterns();
+    } else {
+      journey.relics.push(thing.r.id);
+      burst(thing.r.x, thing.r.z, "#ffe08a", 30, 1.5);
+      toast("Relíquia recuperada · " + journey.relics.length + " / 3");
+      refreshRelics();
+    }
+    tone(740, 0.25);
+    saveRequested = true;
+    updateObjective();
+  };
+  const updateExpansionV10 = updateExpansion;
+  updateExpansion = function (dt) {
+    updateExpansionV10(dt);
+    const thing = nearestCityThing();
+    if (thing && !npcs.some((n) => player.position.distanceTo(n.g.position) < 4.5)) {
+      $("interactHint").hidden = false;
+      $("interactHint").textContent = thing.kind === "lantern" ? "E · Acender lanterna do festival" : "E · Recolher relíquia";
+    }
+    refreshLanterns();
+    refreshRelics();
+  };
+  const loadAdventureV11 = loadAdventure;
+  loadAdventure = function (st) {
+    loadAdventureV11(st);
+    refreshLanterns();
+    refreshRelics();
+  };
+  const atlasV10 = drawAtlas;
+  drawAtlas = function () {
+    atlasV10();
+    const wrap = $("regionList"),
+      header = wrap.querySelector("h3");
+    const b = document.createElement("button");
+    b.className = "travelButton";
+    b.textContent = "Viajar: Cidade de Jade";
+    b.onclick = () => travelTo(CITY.x, CITY.z - 18);
+    if (header) wrap.insertBefore(b, header.nextSibling);
   };
   // v1.1: model animation, distance culling and biome-tinted creatures.
   const lastPos = new WeakMap();
@@ -4068,7 +4933,7 @@
     for (const e of enemies) {
       if (!e.procedural || !e.model?.body) continue;
       const b = S.BIOMES[worldData.regions[e.region]?.biome];
-      if (b) e.model.body.material.color.set("#ffffff").lerp(new T.Color(b.rock), 0.38);
+      if (b) e.model.body.material.color.set("#ffffff").lerp(new T.Color(b.rock), 0.5);
     }
   };
   // Read-only diagnostics for smoke checks and future iteration.

@@ -123,6 +123,7 @@
           z = (b.z1 + b.z2) / 2;
         addTorch(x + (b.x1 === b.x2 ? 2 : 0), z + (b.z1 === b.z2 ? 2 : 0));
       }
+      for (const [x, z] of world.extraTorches || []) addTorch(x, z);
       lightTimer = 1;
     }
     function update(dt, active, notify) {
